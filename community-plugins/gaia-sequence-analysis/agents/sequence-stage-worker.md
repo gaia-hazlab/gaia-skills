@@ -9,6 +9,7 @@ description: >-
   uncertainty, the validation record, and the limits to state. It does not
   interpret results.
 model: inherit
+tools: Read, Write, Edit, Grep, Glob, Bash
 skills:
   - analyzing-swarm-drivers
 ---

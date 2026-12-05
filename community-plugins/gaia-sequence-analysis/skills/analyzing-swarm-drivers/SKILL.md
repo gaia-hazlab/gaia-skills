@@ -7,8 +7,8 @@ description: >-
   models and a claims ledger. Use when the user asks "what drives this swarm",
   "is this sequence fluid-driven or rain-triggered", "test stress transfer or
   pore-pressure diffusion for these events", "relocate and interpret this
-  sequence", or wants to port a sequence study to a new region. Also use before
-  reporting any number or interpretation from such an analysis.
+  sequence", mentions HypoDD or GrowClust relocations, rate-and-state or
+  Coulomb stress for a swarm, or wants to port a sequence study to a new region.
 metadata:
   status: "unevaluated draft"
 ---
@@ -125,17 +125,22 @@ project directory, and deleting anything.
 
 ## Verification
 
-Before an audit, and again before the write-up:
+Before an audit, and again before the write-up. `SKILL_DIR` below is the folder that holds this
+SKILL.md; the ledger path is relative to the study repository you are working in.
 
 ```bash
-python scripts/check_ledger.py claims_ledger.yaml            # structure, required tests, files exist
-python scripts/check_ledger.py claims_ledger.yaml --release  # also requires audit: pass on every entry
-python scripts/check_ledger.py --self-test                   # the checker's own six cases
+python $SKILL_DIR/scripts/check_ledger.py claims_ledger.yaml            # structure, required tests, files exist
+python $SKILL_DIR/scripts/check_ledger.py claims_ledger.yaml --release  # also requires audit: pass on every entry
+python $SKILL_DIR/scripts/check_ledger.py --self-test                   # the checker's own six cases
 ```
 
 The script reads the ledger and checks that the files it names exist. It writes nothing and uses
 no network. It needs Python 3.9 or later and PyYAML; check they are installed and ask before
 installing anything.
+
+The same folder holds `guard.py`, an optional guard on tool calls. A person may set it up in
+their own client settings. It is not part of this workflow: do not run it, install it or change
+any hook or setting yourself.
 
 Then score the work with [rubric.md](rubric.md), or better, have the `auditing-sequence-analyses`
 skill run in a fresh session. Fix anything below 2 before reporting.

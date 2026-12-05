@@ -1,5 +1,8 @@
 # Rubric: swarm driver analysis
 
+> This file is kept identical in the `analyzing-swarm-drivers` and `auditing-sequence-analyses`
+> skills, because each skill must be self-contained. Change both copies together.
+
 Score each criterion 0 to 3 from evidence in the files, not from the author's description. Quote the
 file and line or the output key for every score. A criterion that does not apply is marked n/a and
 left out of the total.

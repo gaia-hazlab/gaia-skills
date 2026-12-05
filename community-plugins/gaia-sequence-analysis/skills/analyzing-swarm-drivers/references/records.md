@@ -68,7 +68,8 @@ A computed claim also needs `step`, `output`, `uncertainty_from`, and `validatio
 | `budget` | `required`, `supplied` | A driver was once named with no magnitudes |
 | `resolution` | `recovery_test` | Resolution was once claimed from grid spacing |
 
-`python scripts/check_ledger.py claims_ledger.yaml` (in this skill's folder) checks all of this and that the files exist. With
+`python $SKILL_DIR/scripts/check_ledger.py claims_ledger.yaml` (`SKILL_DIR` is the folder that holds
+this skill's SKILL.md) checks all of this and that the files exist. With
 `--release` it also refuses any entry whose audit is not `pass`. The write-up step runs it with
 `--release` and stops on failure. Only the lead sets `audit`, and only from an auditor's report.
 

@@ -35,24 +35,30 @@ Claude Code and Cursor only. Other clients get the method from the skills.
 
 | Agent | Tools | What it does |
 | --- | --- | --- |
-| `sequence-stage-worker` | same as the main conversation | Carries out one stage or writes one kernel with its tests; hands back outputs and a validation record; does not interpret |
-| `sequence-auditor` | Read, Grep, Glob, Bash | Audits claims from the ledger and the files. `Bash` is granted so it can rerun the study's own tests and inspect outputs; its instructions forbid editing |
+| `sequence-stage-worker` | Read, Write, Edit, Grep, Glob, Bash | Carries out one stage or writes one kernel with its tests; hands back outputs and a validation record; does not interpret. No web tools: only the reference checker reaches the web |
+| `sequence-auditor` | Read, Grep, Glob, Bash | Audits claims from the ledger and the files. `Bash` is granted so it can rerun the study's own tests and inspect outputs; its instructions forbid editing, but that is an instruction, not a sandbox (see below) |
 | `reference-checker` | WebSearch, WebFetch | Verifies references against registries and finds prior work. It has no file tools, so it cannot read study data |
 
 ## What it may run
 
 | Command | What it does | Network |
 | --- | --- | --- |
-| `python scripts/check_ledger.py claims_ledger.yaml [--release]` | Checks the claims ledger: required fields, the test each claim type needs, and that the files named exist. Reads the ledger; writes nothing | None |
-| `python scripts/check_ledger.py --self-test` | The checker's six built-in cases | None |
-| The study's own scripts and tests, through its runner | The stage worker runs analysis steps; the auditor reruns tests under ten minutes | Only what the study's scripts do; the skills tell the agent to ask before any download above 1 GB |
+| `python skills/analyzing-swarm-drivers/scripts/check_ledger.py claims_ledger.yaml [--release]` | Checks the claims ledger: required fields, the test each claim type needs, and that the files named exist. Reads the ledger; writes nothing | None |
+| `python skills/analyzing-swarm-drivers/scripts/check_ledger.py --self-test` | The checker's six built-in cases | None |
+| The study's own scripts and tests, through its runner | The stage worker runs analysis steps; the auditor reruns tests under ten minutes. This is the user's own study code, which this plugin neither ships nor vets | Only what the study's scripts do; the skills tell the agent to ask before any download above 1 GB |
+| `pip install pyyaml` or the equivalent in the study environment | Only if PyYAML is missing, and only after the user agrees | The package index |
 | Web search and page fetch (`reference-checker` only) | Looks up references in Crossref, DOI resolvers and publisher pages | Yes: registry and publisher sites. Its instructions keep study results and personal names out of every query |
 
-`scripts/guard.py` is bundled but no skill or agent runs it. It is an optional guard that a
+`skills/analyzing-swarm-drivers/scripts/guard.py` is bundled but no skill or agent runs it, and the
+skill tells the agent not to install it. It is an optional guard that a
 person may wire up as a `PreToolUse` hook in their own client settings: it blocks `git push`,
 `git stash`, hand-written files under `outputs/`, edits to built documents under `paper/`, and
 commands that address an "active document". It reads one JSON event on stdin, writes nothing and
-uses no network. `python scripts/guard.py --self-test` runs its twelve cases.
+uses no network. `python skills/analyzing-swarm-drivers/scripts/guard.py --self-test` runs its twelve cases.
+
+The auditor's rule against editing is an instruction to the agent. A shell can still write
+files, so a person who wants the rule enforced should set up the guard above as a hook, or deny
+that agent the write and edit tools and file-writing shell commands in their own client settings.
 
 Requirements: Python 3.9 or later and PyYAML for the ledger checker. The skills tell the agent to
 check these are installed and to ask before installing anything.

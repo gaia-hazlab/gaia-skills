@@ -1,5 +1,8 @@
 # Traps: what goes wrong in a sequence study, and the check that catches it
 
+> This file is kept identical in the `analyzing-swarm-drivers` and `auditing-sequence-analyses`
+> skills, because each skill must be self-contained. Change both copies together.
+
 Each row is an error that was made in a real swarm study and found by an external code audit, by
 the lead scientist, or by a later self-check. The site and its results are left out; the checks
 are what transfers. Use the check, not the story.
