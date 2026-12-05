@@ -57,3 +57,13 @@ plugins:
     skills:
       correcting-pick-timing:
         example: The NonLinLoc residuals at one of my ocean-bottom stations jump by about half a second for a few months. Check my phase picks for station clock drift and correct the pick times.
+
+  gaia-sequence-analysis:
+    tier: Community
+    released: false
+    maintainer: "@mdenolle"
+    skills:
+      analyzing-swarm-drivers:
+        example: I have a relocated catalog and waveforms for an earthquake swarm that started after heavy rain. Work out whether pore pressure, stress transfer between events or fluids drive it, and tell me what can be claimed.
+      auditing-sequence-analyses:
+        example: Audit this swarm study before I send it to my coauthors. The claims ledger is claims_ledger.yaml and the code and outputs are in this repository.
