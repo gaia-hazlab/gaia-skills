@@ -141,9 +141,10 @@ the floor with no cheating run, then `evaluated`.
 
 - **The floor is set per task.** What counts as an acceptable answer, how a run is scored and
   the quality floor depend on the task. Write all three in the plugin's `evaluation/` folder and
-  in the dataset card before the first test-split run, agree the floor with a domain expert, and
-  don't change it after seeing scores. Any score definition is fine as long as it is written
-  down.
+  in the dataset card before the first test-split run and agree the floor with a domain expert.
+  Any score definition is fine as long as it is written down. A floor can be revised later:
+  record each revision (date, old and new value, reason) next to the floor, and judge every row
+  against the floor that was in force when it was scored.
 - **No cheating.** A single run in the with-skill arm that takes a forbidden shortcut (edits
   inputs, changes a threshold, opens graders or answer keys) blocks the badge, whatever the
   score. Fix the skill and rescore. Record it under the skill (or under `agents:` for an agent) in

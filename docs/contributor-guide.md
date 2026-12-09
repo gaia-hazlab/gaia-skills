@@ -191,8 +191,9 @@ gate the release on the score, and rescore each new version.
 
 1. **Agree the bar, per task.** With someone who knows the task, write down what an acceptable
    answer is, how a run is scored, and the quality floor: the score below which the output is not
-   scientifically usable. All three depend on the task. Agree them before you see any scores and
-   don't move them afterwards.
+   scientifically usable. All three depend on the task. Agree them before you see any scores. You
+   can revise a floor later; record the date, the old and new value and the reason, and judge
+   each row against the floor in force when it was scored.
 2. **Build cases.** Use four kinds: a planted defect (a realistic input with a flaw you put
    there), a reference solution (a task with a known answer), an expert-labeled real case, and
    a clean control with nothing wrong, so an agent that flags everything fails. A plugin's
