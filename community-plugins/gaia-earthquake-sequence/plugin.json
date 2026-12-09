@@ -1,5 +1,6 @@
 {
-    "name": "gaia-sequence-analysis",
+    "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    "name": "gaia-earthquake-sequence",
     "version": "0.2.0",
     "description": "Unevaluated draft skills and agents for earthquake swarm and sequence analysis (staged method, depth reliability, pre-registration, region setup, data integrity, claims ledger, independent audit), with a template for collecting evaluation cases. Use at your own risk",
     "author": {

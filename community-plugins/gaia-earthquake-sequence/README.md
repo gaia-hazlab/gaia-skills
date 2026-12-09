@@ -1,4 +1,4 @@
-# gaia-sequence-analysis
+# gaia-earthquake-sequence
 
 > [!WARNING]
 > **Work in development. These skills and agents have not been evaluated. Treat them with
@@ -23,7 +23,7 @@ Maintainer: @mdenolle.
 **What comes next.** Evaluation. See [Help evaluate these skills](#help-evaluate-these-skills).
 
 While `released: false` in `docs/catalog.yml`, no marketplace lists the plugin. Try it with
-`claude --plugin-dir community-plugins/gaia-sequence-analysis`.
+`claude --plugin-dir community-plugins/gaia-earthquake-sequence`.
 
 ## Skills
 
@@ -106,7 +106,7 @@ the "evaluated" badge. [evaluation/README.md](evaluation/README.md) explains bot
    paper gives something to compare against.
 2. Write down what a correct result looks like before the agent runs.
 3. Run the agent with only this plugin loaded:
-   `claude --plugin-dir community-plugins/gaia-sequence-analysis`
+   `claude --plugin-dir community-plugins/gaia-earthquake-sequence`
 4. Have the result audited in a fresh session with the `auditing-sequence-analyses` skill.
 5. Fill in [evaluation/case_template.yaml](evaluation/case_template.yaml). The corrections you
    had to make are the most useful part: each one is a rule the skill lacks or states badly.
@@ -145,5 +145,5 @@ Once released:
 
 ```bash
 claude plugin marketplace add gaia-hazlab/gaia-skills
-claude plugin install gaia-sequence-analysis@gaia-skills
+claude plugin install gaia-earthquake-sequence@gaia-skills
 ```

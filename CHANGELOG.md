@@ -25,7 +25,7 @@ changes no plugin.
 - New plugin: `correcting-pick-timing` skill, with the `pick_timing` 0.1.0 package bundled from
   Denolle-Lab/cascadia_obs_ensemble at commit `a8f6d5f1`.
 
-### gaia-sequence-analysis
+### gaia-earthquake-sequence
 
 - New draft plugin (unreleased): `analyzing-swarm-drivers` and `auditing-sequence-analyses`
   skills; `sequence-stage-worker`, `sequence-auditor` and `reference-checker` agents.

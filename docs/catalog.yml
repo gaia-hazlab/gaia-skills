@@ -58,7 +58,7 @@ plugins:
       correcting-pick-timing:
         example: The NonLinLoc residuals at one of my ocean-bottom stations jump by about half a second for a few months. Check my phase picks for station clock drift and correct the pick times.
 
-  gaia-sequence-analysis:
+  gaia-earthquake-sequence:
     tier: Community
     released: false
     maintainer: "@mdenolle"

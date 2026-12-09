@@ -1,4 +1,4 @@
-# Evaluating gaia-sequence-analysis
+# Evaluating gaia-earthquake-sequence
 
 No case in this folder has been run. This page says how a case is built, how it is scored, and
 how it becomes a row on the [Repère](https://mdenolle.github.io/repere/) leaderboard, which is
