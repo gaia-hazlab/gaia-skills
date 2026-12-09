@@ -189,9 +189,10 @@ A skill gets the green badge only through a score on the
 to production elsewhere: agree the bar first, build cases from real work, keep a held-out set,
 gate the release on the score, and rescore each new version.
 
-1. **Agree the bar.** With someone who knows the task, write down what a correct result is and
-   the quality floor: the score below which the output is not scientifically usable. Agree it
-   before you see any scores.
+1. **Agree the bar, per task.** With someone who knows the task, write down what an acceptable
+   answer is, how a run is scored, and the quality floor: the score below which the output is not
+   scientifically usable. All three depend on the task. Agree them before you see any scores and
+   don't move them afterwards.
 2. **Build cases.** Use four kinds: a planted defect (a realistic input with a flaw you put
    there), a reference solution (a task with a known answer), an expert-labeled real case, and
    a clean control with nothing wrong, so an agent that flags everything fails. A plugin's
@@ -199,14 +200,20 @@ gate the release on the score, and rescore each new version.
 3. **Keep a held-out split.** The gold of the test cases never goes into the skill, the
    repository, a prompt or a public dataset. Develop against the public validation split only.
 4. **Package them as a golden dataset.** Repère hosts golden data on Hugging Face: the public
-   validation split in `gaia-hazlab/repere-<dataset>`, the hidden test split in the gated
-   `gaia-hazlab/repere-hidden`. Start from the template in Repère's
+   validation split in `gaia-hazlab/repere-<dataset>` (for example
+   [`gaia-hazlab/repere-codameter`](https://huggingface.co/datasets/gaia-hazlab/repere-codameter)
+   for dv/v tasks), the hidden test split in the gated `gaia-hazlab/repere-hidden`. The hidden
+   split holds seeded variants of the public cases, built by the same generator under written
+   modification rules, plus a few real cases that can't be public. The Repère maintainers keep
+   the secret seed in a private S3 bucket. Start from the template in Repère's
    `docs/golden_packaging/template/` and follow its
    [dataset submission guide](https://github.com/mdenolle/repere/blob/main/docs/dataset_submission.md).
    Open the pull request on Repère, not here.
-5. **Get scored.** Repère runs the agent with your skill loaded and records `skill_name` and
-   `skill_version` (your plugin's version) on the row. It also runs the same task without the
-   skill, so the row shows what the skill adds.
+5. **Get scored.** Repère runs the agent with your skill loaded and records `skill_name`,
+   `skill_version` (your plugin's version) and `agent_condition: drafted` on the row. It also
+   runs the same task without the skill, so the row shows what the skill adds. A row that clears
+   the floor with no cheating run becomes `agent_condition: evaluated`. Any cheating run blocks
+   the badge.
 6. **Record the result.** If the row clears the floor, add its `evaluation:` record to
    `docs/catalog.yml` (format in [CONTRIBUTING.md](../CONTRIBUTING.md#evaluation-badges)), run
    `pixi run sync`, and open a pull request with the row linked. If it doesn't, the cases that

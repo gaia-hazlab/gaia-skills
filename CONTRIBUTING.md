@@ -134,9 +134,19 @@ hand: `pixi run sync` derives them from `docs/catalog.yml` and `plugin.json`.
 
 A skill or agent is **evaluated** only when the
 [Repère evaluation leaderboard](https://mdenolle.github.io/repere/) shows a row for it that
-clears the quality floor of its task. The row must name the skill in `skill_name` and the
-plugin version in `skill_version`, so the result applies to the code in this repository and not
-to an earlier draft. Record it under the skill (or under `agents:` for an agent) in
+clears the quality floor of its task, with no cheating run. The row must name the skill in
+`skill_name` and the plugin version in `skill_version`, so the result applies to the code in
+this repository and not to an earlier draft. Its `agent_condition` is `drafted` until it clears
+the floor with no cheating run, then `evaluated`.
+
+- **The floor is set per task.** What counts as an acceptable answer, how a run is scored and
+  the quality floor depend on the task. Write all three in the plugin's `evaluation/` folder and
+  in the dataset card before the first test-split run, agree the floor with a domain expert, and
+  don't change it after seeing scores. Any score definition is fine as long as it is written
+  down.
+- **No cheating.** A single run in the with-skill arm that takes a forbidden shortcut (edits
+  inputs, changes a threshold, opens graders or answer keys) blocks the badge, whatever the
+  score. Fix the skill and rescore. Record it under the skill (or under `agents:` for an agent) in
 `docs/catalog.yml`:
 
 ```yaml
@@ -151,11 +161,12 @@ to an earlier draft. Record it under the skill (or under `agents:` for an agent)
           suite: <suite id on Repère>
           version: 0.2.0          # the plugin version the row scored
           score: 0.91
-          floor: 0.85             # the task's quality floor on Repère
+          floor: 0.85             # the task's quality floor, as written for that task
+          cheating_runs: 0        # must be 0
 ```
 
 `pixi run check-all` rejects a record with a missing field, a link that is not on the Repère
-leaderboard, or a score below the floor. A plugin carries the green badge only when every skill
+leaderboard, a score below the floor, or any cheating run. A plugin carries the green badge only when every skill
 and agent it ships is evaluated. Bumping the plugin's version turns its badge back to
 **not evaluated** until a row for the new version clears the floor; update `version` in the
 record when it does. A plugin README may show the badge too, with

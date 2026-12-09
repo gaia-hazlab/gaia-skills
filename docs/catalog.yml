@@ -25,7 +25,8 @@
 #                (https://mdenolle.github.io/repere/) scores this skill or agent
 #                at or above the task's quality floor. Fields: leaderboard (link
 #                to the row), suite, version (the plugin version scored), score,
-#                floor. The catalog shows the green GAIA badge while `version`
+#                floor (set per task), cheating_runs (must be 0: any cheating run
+#                in the with-skill arm blocks the badge). The catalog shows the green GAIA badge while `version`
 #                equals the plugin's version, and "not evaluated" after a bump.
 #                See CONTRIBUTING.md, "Evaluation badges".
 #   skills.<name>.activates / issue:

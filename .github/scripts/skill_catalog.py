@@ -26,7 +26,8 @@ Evaluation status (the GAIA badge):
 
 - A skill or agent is *evaluated* when its ``evaluation:`` record names a
   Repère leaderboard row whose score clears the task's quality floor and whose
-  ``version`` equals the plugin's current version. A record for an older version
+  ``version`` equals the plugin's current version, with no cheating run in the
+  with-skill arm (``cheating_runs: 0``). A record for an older version
   is shown as not evaluated, with the version that was scored.
 - A plugin is evaluated when it has at least one skill or agent and every one
   of them is evaluated.
@@ -61,7 +62,7 @@ OUTPUT = Path("docs/catalog.md")
 ISSUES = "https://github.com/gaia-hazlab/gaia-skills/issues"
 # Every evaluation record must point at a row on this leaderboard.
 LEADERBOARD = "https://mdenolle.github.io/repere/"
-EVAL_FIELDS = ("leaderboard", "suite", "version", "score", "floor")
+EVAL_FIELDS = ("leaderboard", "suite", "version", "score", "floor", "cheating_runs")
 BADGE_YES = "![GAIA: evaluated](badges/gaia-evaluated.svg)"
 BADGE_NO = "![GAIA: not evaluated](badges/gaia-not-evaluated.svg)"
 NOT_ACTIVATED = ("*(Not yet reliable: in testing, Claude handled this without loading the skill. "
@@ -188,6 +189,10 @@ def evaluation(rec, where: str, version: str, errors: list[str]) -> dict:
     nums = [rec[k] for k in ("score", "floor")]
     if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in nums):
         errors.append(f"{METADATA}: {where}: evaluation score and floor must be numbers")
+        return {"status": "none", "record": None}
+    if rec["cheating_runs"] != 0:
+        errors.append(f"{METADATA}: {where}: evaluation has {rec['cheating_runs']} cheating run(s); any cheating"
+                      " run in the with-skill arm blocks the badge (fix the skill and rescore)")
         return {"status": "none", "record": None}
     if rec["score"] < rec["floor"]:
         errors.append(f"{METADATA}: {where}: evaluation score {rec['score']} is below the floor {rec['floor']};"

@@ -212,7 +212,8 @@ ROW = "https://mdenolle.github.io/repere/#leaderboard"
 
 
 def record(version, score=0.9, floor=0.8):
-    return {"leaderboard": ROW, "suite": "widgets.v0", "version": version, "score": score, "floor": floor}
+    return {"leaderboard": ROW, "suite": "widgets.v0", "version": version, "score": score, "floor": floor,
+            "cheating_runs": 0}
 
 
 def test_evaluated_skill_and_plugin_get_the_green_badge(sc, repo):
@@ -260,7 +261,15 @@ def test_bad_evaluation_records_fail_the_check(sc, repo, capsys):
     save(repo, data)
     assert sc.main(["check", "--root", str(repo)]) == 1
     err = capsys.readouterr().err
-    assert "beta/two: evaluation is missing leaderboard, version, score, floor" in err
+    assert "beta/two: evaluation is missing leaderboard, version, score, floor, cheating_runs" in err
     assert "alpha/one: evaluation.leaderboard must be a row on https://mdenolle.github.io/repere/" in err
     assert "alpha/one: evaluation score 0.5 is below the floor 0.8" in err
     assert "alpha/agents/ghost: no such agent" in err
+
+
+def test_a_cheating_run_blocks_the_badge(sc, repo, capsys):
+    data = meta(repo)
+    data["plugins"]["beta"]["skills"]["two"]["evaluation"] = {**record("0.1.0", score=0.99), "cheating_runs": 1}
+    save(repo, data)
+    assert sc.main(["check", "--root", str(repo)]) == 1
+    assert "beta/two: evaluation has 1 cheating run(s)" in capsys.readouterr().err
