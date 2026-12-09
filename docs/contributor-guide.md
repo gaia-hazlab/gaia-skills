@@ -195,7 +195,7 @@ gate the release on the score, and rescore each new version.
 2. **Build cases.** Use four kinds: a planted defect (a realistic input with a flaw you put
    there), a reference solution (a task with a known answer), an expert-labeled real case, and
    a clean control with nothing wrong, so an agent that flags everything fails. A plugin's
-   `evaluation/` folder can describe its cases; see `gaia-sequence-analysis` for an example.
+   `evaluation/` folder can describe its cases; see `gaia-earthquake-sequence` for an example.
 3. **Keep a held-out split.** The gold of the test cases never goes into the skill, the
    repository, a prompt or a public dataset. Develop against the public validation split only.
 4. **Package them as a golden dataset.** Repère hosts golden data on Hugging Face: the public
