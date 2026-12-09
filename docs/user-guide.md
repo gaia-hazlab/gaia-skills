@@ -171,12 +171,17 @@ assistants. Agents and commands are written for Claude Code.
 | GitHub Copilot CLI | yes | no | no | `copilot plugin marketplace add gaia-hazlab/gaia-skills`, then `copilot plugin install <plugin>@gaia-skills` |
 | Codex | yes | no | no | `codex plugin marketplace add gaia-hazlab/gaia-skills`, then `codex plugin add <plugin>@gaia-skills` |
 | Cursor | yes | yes | yes | copy the plugin folder into `~/.cursor/plugins/local/` |
+| Grok Build | yes | yes | not documented | add the marketplace in the **Marketplace** tab, or under `[[marketplace.sources]]` in `~/.grok/config.toml`; for one plugin, `--plugin-dir <plugin-dir>` |
+| Meta Muse Code | reported | no | no | copy a skill folder to wherever Muse Code reads skills; Meta has not documented this |
 | VS Code, Antigravity CLI, OpenCode | yes | varies | varies | see savvy's guide |
 
 These rows follow uw-ssec/savvy's [installation guide](https://github.com/uw-ssec/savvy/blob/main/docs/install.md),
 which this repository mirrors; use it with `gaia-hazlab/gaia-skills` in place of
-`uw-ssec/savvy`. They were tested on savvy's plugins, not on these. Where an assistant doesn't
-load agents, the skill an agent preloads still works on its own.
+`uw-ssec/savvy`. They were tested on savvy's plugins, not on these. The Grok Build row follows
+xAI's [skills, plugins and marketplaces](https://docs.x.ai/build/features/skills-plugins-marketplaces)
+page, which says Grok reads Claude Code plugins, skills and agents unchanged. The Muse Code row
+rests only on third-party listings. Neither has been tried on these plugins. Where an assistant
+doesn't load agents, the skill an agent preloads still works on its own.
 
 ## Troubleshooting
 

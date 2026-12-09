@@ -24,8 +24,9 @@ community-plugins/<plugin>/
 │   ├── SKILL.md
 │   ├── references/          # optional long material, linked from SKILL.md
 │   └── scripts/             # optional helper scripts, executable
-├── agents/<agent>.md        # optional, Claude Code / Cursor / Antigravity only
-└── commands/<command>.md    # optional, Claude Code / Cursor only
+├── agents/<agent>.md        # optional, Claude Code / Cursor / Antigravity / Grok Build only
+├── commands/<command>.md    # optional, Claude Code / Cursor only
+└── evaluation/              # optional: the plugin's cases and how they become Repère rows
 ```
 
 ## Rules the checks enforce
@@ -47,6 +48,10 @@ community-plugins/<plugin>/
   `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`.
 - **No scaffold placeholders left** (`TODO(scaffold)`).
 - **Catalog entry.** Every skill has an `example:` in `docs/catalog.yml`.
+- **Category.** Every plugin has a `category:` in `docs/catalog.yml`, one of the keys under
+  `categories:` there. `pixi run sync` copies it into the Claude Code and Codex marketplaces.
+- **Evaluation records** are complete and clear the floor (see
+  [Evaluation badges](#evaluation-badges)).
 
 ## Writing guidance
 
@@ -119,21 +124,43 @@ looks deliberately malicious privately as described in [SECURITY.md](SECURITY.md
 
 ## Evaluation badges
 
-A plugin README shows one of two badges under its title.
+The catalog shows one of two badges for every skill, agent and plugin. Nobody draws them by
+hand: `pixi run sync` derives them from `docs/catalog.yml` and `plugin.json`.
 
-| Badge | Markdown (from a plugin README) |
+| Badge | When |
 | --- | --- |
-| ![GAIA: not evaluated](docs/badges/gaia-not-evaluated.svg) | `![GAIA: not evaluated](../../docs/badges/gaia-not-evaluated.svg)` |
-| ![GAIA: evaluated](docs/badges/gaia-evaluated.svg) | `![GAIA: evaluated](../../docs/badges/gaia-evaluated.svg)` |
+| ![GAIA: evaluated](docs/badges/gaia-evaluated.svg) | The skill or agent has an `evaluation:` record whose `version` equals the plugin's current version |
+| ![GAIA: not evaluated](docs/badges/gaia-not-evaluated.svg) | Anything else, including a record for an older version |
 
-A plugin starts as **not evaluated**. A skill or agent is **evaluated** only when the
+A skill or agent is **evaluated** only when the
 [Repère evaluation leaderboard](https://mdenolle.github.io/repere/) shows a row for it that
-clears the quality floor of its task. That row must name the skill in `skill_name` and the
+clears the quality floor of its task. The row must name the skill in `skill_name` and the
 plugin version in `skill_version`, so the result applies to the code in this repository and not
-to an earlier draft. Next to the badge, the README links that row and gives the suite, the score
-and the floor. A plugin carries the green badge only when every skill and agent it ships is
-evaluated. A change in behaviour that bumps the plugin's version returns it to
-**not evaluated** until a new row for that version clears the floor.
+to an earlier draft. Record it under the skill (or under `agents:` for an agent) in
+`docs/catalog.yml`:
+
+```yaml
+  gaia-seismology:
+    category: seismology
+    ...
+    skills:
+      correcting-pick-timing:
+        example: ...
+        evaluation:
+          leaderboard: https://mdenolle.github.io/repere/#leaderboard   # link to the row
+          suite: <suite id on Repère>
+          version: 0.2.0          # the plugin version the row scored
+          score: 0.91
+          floor: 0.85             # the task's quality floor on Repère
+```
+
+`pixi run check-all` rejects a record with a missing field, a link that is not on the Repère
+leaderboard, or a score below the floor. A plugin carries the green badge only when every skill
+and agent it ships is evaluated. Bumping the plugin's version turns its badge back to
+**not evaluated** until a row for the new version clears the floor; update `version` in the
+record when it does. A plugin README may show the badge too, with
+`![GAIA: not evaluated](../../docs/badges/gaia-not-evaluated.svg)` (or the evaluated one, linked
+to the row).
 
 ## Changelog and versions
 

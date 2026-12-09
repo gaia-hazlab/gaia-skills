@@ -37,7 +37,10 @@ endpoints, parameters or package APIs: if the source doesn't show it, ask.
 From the root of a gaia-skills checkout:
 
 ```bash
-pixi run new-skill <plugin> <skill> --maintainer @their-github-handle
+pixi run new-skill <plugin> <skill> --maintainer @their-github-handle --category <domain>
+# --category is needed for a new plugin: one of the keys under `categories:` in docs/catalog.yml
+#   (research-practice, data-io, seismology, geodesy, sensor-networks, infrastructure,
+#   data-assimilation); ask the user which fits
 # add --agent <agent-name> to also create a subagent that preloads the skill
 # add --core only for cross-cutting GAIA tooling the leads will maintain
 ```

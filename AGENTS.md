@@ -31,7 +31,7 @@ some of `skills/`, `agents/`, `commands/`.
 
 | Task | Command |
 | --- | --- |
-| Scaffold a skill (and plugin if new) | `pixi run new-skill <plugin> <skill> --maintainer @handle [--agent NAME] [--core]` |
+| Scaffold a skill (and plugin if new) | `pixi run new-skill <plugin> <skill> --maintainer @handle --category <domain> [--agent NAME] [--core]` |
 | Regenerate manifests and catalog | `pixi run sync` |
 | All offline CI gates | `pixi run check-all` |
 | Also run `claude plugin validate --strict` | `pixi run plugins-check-claude` |
