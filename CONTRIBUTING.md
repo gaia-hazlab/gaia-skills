@@ -24,8 +24,9 @@ community-plugins/<plugin>/
 │   ├── SKILL.md
 │   ├── references/          # optional long material, linked from SKILL.md
 │   └── scripts/             # optional helper scripts, executable
-├── agents/<agent>.md        # optional, Claude Code / Cursor / Antigravity only
-└── commands/<command>.md    # optional, Claude Code / Cursor only
+├── agents/<agent>.md        # optional, Claude Code / Cursor / Antigravity / Grok Build only
+├── commands/<command>.md    # optional, Claude Code / Cursor only
+└── evaluation/              # optional: the plugin's cases and how they become Repère rows
 ```
 
 ## Rules the checks enforce
@@ -47,6 +48,10 @@ community-plugins/<plugin>/
   `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`.
 - **No scaffold placeholders left** (`TODO(scaffold)`).
 - **Catalog entry.** Every skill has an `example:` in `docs/catalog.yml`.
+- **Category.** Every plugin has a `category:` in `docs/catalog.yml`, one of the keys under
+  `categories:` there. `pixi run sync` copies it into the Claude Code and Codex marketplaces.
+- **Evaluation records** are complete and clear the floor (see
+  [Evaluation badges](#evaluation-badges)).
 
 ## Writing guidance
 
@@ -116,6 +121,58 @@ rg -n --hidden -P "[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{FEFF}]
 
 If a check fails, ask for a change. Don't merge with a note to fix later. Report anything that
 looks deliberately malicious privately as described in [SECURITY.md](SECURITY.md).
+
+## Evaluation badges
+
+The catalog shows one of two badges for every skill, agent and plugin. Nobody draws them by
+hand: `pixi run sync` derives them from `docs/catalog.yml` and `plugin.json`.
+
+| Badge | When |
+| --- | --- |
+| ![GAIA: evaluated](docs/badges/gaia-evaluated.svg) | The skill or agent has an `evaluation:` record whose `version` equals the plugin's current version |
+| ![GAIA: not evaluated](docs/badges/gaia-not-evaluated.svg) | Anything else, including a record for an older version |
+
+A skill or agent is **evaluated** only when the
+[Repère evaluation leaderboard](https://mdenolle.github.io/repere/) shows a row for it that
+clears the quality floor of its task, with no cheating run. The row must name the skill in
+`skill_name` and the plugin version in `skill_version`, so the result applies to the code in
+this repository and not to an earlier draft. Its `agent_condition` is `drafted` until it clears
+the floor with no cheating run, then `evaluated`.
+
+- **The floor is set per task.** What counts as an acceptable answer, how a run is scored and
+  the quality floor depend on the task. Write all three in the plugin's `evaluation/` folder and
+  in the dataset card before the first test-split run and agree the floor with a domain expert.
+  Any score definition is fine as long as it is written down. A floor can be revised later:
+  record each revision (date, old and new value, reason) next to the floor, and judge every row
+  against the floor that was in force when it was scored.
+- **No cheating.** A single run in the with-skill arm that takes a forbidden shortcut (edits
+  inputs, changes a threshold, opens graders or answer keys) blocks the badge, whatever the
+  score. Fix the skill and rescore. Record it under the skill (or under `agents:` for an agent) in
+`docs/catalog.yml`:
+
+```yaml
+  gaia-seismology:
+    category: seismology
+    ...
+    skills:
+      correcting-pick-timing:
+        example: ...
+        evaluation:
+          leaderboard: https://mdenolle.github.io/repere/#leaderboard   # link to the row
+          suite: <suite id on Repère>
+          version: 0.2.0          # the plugin version the row scored
+          score: 0.91
+          floor: 0.85             # the task's quality floor, as written for that task
+          cheating_runs: 0        # must be 0
+```
+
+`pixi run check-all` rejects a record with a missing field, a link that is not on the Repère
+leaderboard, a score below the floor, or any cheating run. A plugin carries the green badge only when every skill
+and agent it ships is evaluated. Bumping the plugin's version turns its badge back to
+**not evaluated** until a row for the new version clears the floor; update `version` in the
+record when it does. A plugin README may show the badge too, with
+`![GAIA: not evaluated](../../docs/badges/gaia-not-evaluated.svg)` (or the evaluated one, linked
+to the row).
 
 ## Changelog and versions
 

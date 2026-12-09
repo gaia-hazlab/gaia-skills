@@ -38,7 +38,7 @@ still get the method, and the agent stays short: its file says *how to behave*, 
 One command creates both, plus your plugin if it doesn't exist yet:
 
 ```bash
-pixi run new-skill <plugin> <skill> --agent <agent> --maintainer @your-github-handle
+pixi run new-skill <plugin> <skill> --agent <agent> --maintainer @your-github-handle --category <domain>
 ```
 
 For example:

@@ -31,6 +31,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parent
 MARK = "TODO(scaffold)"
@@ -145,10 +147,17 @@ def add_marketplace_entry(root: Path, plugin: str, rel: str, category: str) -> N
     print(f"  added {plugin} to .claude-plugin/marketplace.json")
 
 
-def add_catalog_plugin(root: Path, plugin: str, tier: str, maintainer: str, skill: str) -> None:
+def catalog_categories(root: Path) -> list[str]:
+    path = root / "docs/catalog.yml"
+    meta = yaml.safe_load(path.read_text(encoding="utf-8")) or {} if path.is_file() else {}
+    return list(meta.get("categories") or {})
+
+
+def add_catalog_plugin(root: Path, plugin: str, category: str, tier: str, maintainer: str, skill: str) -> None:
     path = root / "docs/catalog.yml"
     text = path.read_text(encoding="utf-8").rstrip("\n")
-    text += (f"\n\n  {plugin}:\n    tier: {tier}\n    maintainer: \"{maintainer}\"\n    skills:\n"
+    text += (f"\n\n  {plugin}:\n    category: {category}\n    tier: {tier}\n"
+             f"    maintainer: \"{maintainer}\"\n    skills:\n"
              f"      {skill}:\n        example: {MARK} a request a user would type that should load this skill.\n")
     path.write_text(text, encoding="utf-8")
     print(f"  added {plugin} to docs/catalog.yml")
@@ -169,7 +178,7 @@ def add_catalog_skill(root: Path, plugin: str, skill: str) -> None:
 
 
 def scaffold(root: Path, plugin: str, skill: str, maintainer: str, core: bool, agent: str | None,
-             run_sync: bool = True) -> None:
+             run_sync: bool = True, category: str | None = None) -> None:
     for label, value in (("plugin", plugin), ("skill", skill), ("agent", agent)):
         if value is not None and not NAME.match(value):
             fail(f"{label} name {value!r} must be lowercase letters, digits and single hyphens")
@@ -177,6 +186,10 @@ def scaffold(root: Path, plugin: str, skill: str, maintainer: str, core: bool, a
     if pdir is None:
         if not maintainer or not HANDLE.match(maintainer):
             fail("a new plugin needs --maintainer @github-handle (or @org/team)")
+        known = catalog_categories(root)
+        if category not in known:
+            fail(f"a new plugin needs --category, one of: {', '.join(known)}"
+                 " (docs/catalog.yml lists what each covers)")
         rel = f"{'plugins' if core else 'community-plugins'}/{plugin}"
         pdir = root / rel
         manifest = {
@@ -194,8 +207,8 @@ def scaffold(root: Path, plugin: str, skill: str, maintainer: str, core: bool, a
         write_new(pdir / "README.md", README_TEMPLATE.format(plugin=plugin, skill=skill, maintainer=maintainer, mark=MARK), root)
         shutil.copyfile(root / "LICENSE", pdir / "LICENSE")
         print(f"  wrote {rel}/LICENSE (copy of the root MIT license)")
-        add_marketplace_entry(root, plugin, rel, "core" if core else "community")
-        add_catalog_plugin(root, plugin, "Core" if core else "Community", maintainer, skill)
+        add_marketplace_entry(root, plugin, rel, category)
+        add_catalog_plugin(root, plugin, category, "Core" if core else "Community", maintainer, skill)
     else:
         if (pdir / "skills" / skill).exists():
             fail(f"{(pdir / 'skills' / skill).relative_to(root)} already exists; not overwriting it")
@@ -236,6 +249,7 @@ def main(argv=None) -> int:
     ap.add_argument("skill", nargs="?")
     ap.add_argument("--maintainer", help="GitHub handle that owns a new plugin, e.g. @your-handle")
     ap.add_argument("--core", action="store_true", help="put a new plugin under plugins/ (Core tier)")
+    ap.add_argument("--category", help="research domain of a new plugin, a key under `categories` in docs/catalog.yml")
     ap.add_argument("--agent", help="also create agents/<AGENT>.md that preloads the skill")
     ap.add_argument("--check", action="store_true", help="fail if any TODO(scaffold) placeholder remains")
     ap.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
@@ -251,7 +265,8 @@ def main(argv=None) -> int:
         return 1 if hits else 0
     if not (args.plugin and args.skill):
         ap.error("give a plugin and a skill name, or --check")
-    scaffold(root, args.plugin, args.skill, args.maintainer or "", args.core, args.agent, not args.no_sync)
+    scaffold(root, args.plugin, args.skill, args.maintainer or "", args.core, args.agent, not args.no_sync,
+             args.category)
     return 0
 
 
