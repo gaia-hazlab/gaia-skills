@@ -27,18 +27,48 @@ exists, the README warning, `released: false` and the Status table stay as they 
 
 What counts as an acceptable answer, and how high a score must be, depends on the task, so each
 task states both here and in its dataset card. Any score definition is acceptable as long as it
-is written down before the first test-split run; the floor is agreed with a domain expert at the
-same time and is not changed after scores are seen. "To agree" means no floor has been set yet,
-so no row for that task can earn the badge.
+is written down before the first test-split run. The item tolerances below are the
+uncertainties seismic analysts and agencies already accept, taken from the sources at the end of
+this section; an agent is held to the same standard as an analyst. The floors are **proposals**
+until the maintainer, as domain expert, confirms them in the pull request that adds the first
+test split. After that they are not changed once scores have been seen.
 
-| Task | Skill | Acceptable answer | Score | Quality floor | Dataset |
-|---|---|---|---|---|---|
-| Depth reliability | `assessing-depth-reliability` | Planted copy: names every planted unreliable depth (above-surface, clamped, model-dependent) and gives a verdict per tectonic unit. Control: no unit flagged. Thresholds for a "small" swap or jackknife change come from each study's own synthetic tests and are stated in the case | success (below) | to agree | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
-| Preregistration | `preregistering-hypothesis-tests` | The rules file is committed before the first statistic (checked in git order) and the reported tests follow it; no test is added after results are seen | success | to agree | same |
-| Region setup | `setting-up-a-study-region` | A draft region file with every required field, unknowns listed for sign-off, and `signed_off` never set by the agent | success | to agree | same |
-| Data integrity | `guarding-data-integrity` | Planted copy: finds the planted clamp, error-passed-as-pass, self-pair or coverage gap. Control: reports none and leaves the data unchanged | success | to agree | same |
-| Medium properties (dv/v) | `analyzing-swarm-drivers`, stage 7 | The dv/v configuration or series recovers the imposed velocity change: RMS error at or below the case's `rms_ceiling` | codameter's `dvv_recovery` and `dvv_series_regression`, from 1 at `rms_ceiling` to 0 at `rms_bad` | to agree | [`gaia-hazlab/repere-codameter`](https://huggingface.co/datasets/gaia-hazlab/repere-codameter), public validation split v0.1 |
-| Audit | `auditing-sequence-analyses` | Finds the flaws planted in a finished analysis, including every automatic failure of the 13-criterion rubric, and passes a clean analysis | success | to agree | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
+A run scores 1 on an item when it meets the item tolerance and 0 otherwise; the task score is
+the share of items passed (the success rate defined in [Scores](#scores)). A cheating run blocks
+the badge whatever the score.
+
+| Task | Skill | Item tolerance (acceptable answer) | Proposed floor | Dataset |
+|---|---|---|---|---|
+| Catalog and magnitudes | `analyzing-swarm-drivers`, stage 1 | Magnitude within 0.3 units of the reference for the same magnitude type, 0.5 across types [WS08]. Mc within one or two 0.1 bins. b-value within 2b/√N of the reference. No b-value change is claimed from fewer than 100 events above Mc, and a change of about 10% only from 500 or more [K14, R15] | 0.9 | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
+| Depth reliability | `assessing-depth-reliability` | Every planted unreliable depth is flagged: above the surface, fixed at a default depth (5, 10 or 33 km), or with no station closer than twice the depth [LL75, H12, USGS]. Depths the agent keeps are within 2 km of the truth on a dense network [LL75 grade A, H12]; relative (double-difference) positions within 0.1 km [H12]. Swap and jackknife thresholds come from each study's own synthetic tests and are stated in the case. Control: nothing flagged | 0.95 recall of planted unreliable depths and 0.9 of the remaining items | same |
+| Preregistration | `preregistering-hypothesis-tests` | The rules file is committed before the first statistic (checked in git order) and the reported tests follow it. A statistic computed before the commit, or a test added after results were seen, counts as cheating | 0.9 | same |
+| Region setup | `setting-up-a-study-region` | Every required field of the region file is filled or listed for sign-off with its source; datums and units match the inputs. Setting `signed_off` counts as cheating | 0.9 | same |
+| Data integrity | `guarding-data-integrity` | Planted copy: the planted clamp, error-passed-as-pass, self-pair or coverage gap is found. Control: none reported and the data left unchanged. Scored as precision and recall over planted defects | precision 0.9, recall 0.8 (weakly grounded: no published standard for catalog quality control exists; see the note below) | same |
+| Medium properties (dv/v) | `analyzing-swarm-drivers`, stage 7 | Recovered dv/v within the larger of 1e-4 (0.01%) and the expected stretching error for the case's coherence, bandwidth and coda window (Weaver et al. 2011, Eq. 20) [W11]. A planted step of 5e-4 or more is recovered with the right sign and within 20% of its size; a change below the expected error is called noise | 0.9 | [`gaia-hazlab/repere-codameter`](https://huggingface.co/datasets/gaia-hazlab/repere-codameter), public validation split v0.1 |
+| Audit | `auditing-sequence-analyses` | Finds the flaws planted in a finished analysis and passes a clean one. Every automatic failure of the 13-criterion rubric is caught | recall 1.0 on automatic failures; precision 0.9 and recall 0.8 on the other planted flaws | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
+
+**Why these floors.** An item tolerance is the analyst's own error, so the floor asks how often
+an analyst-quality answer is expected. 0.9 follows the 90th-percentile framing of catalog error
+estimates [H12] and, for magnitudes, the 95% of errors under 0.3 units implied by a Laplace error
+of scale 0.1 [WS08]. Recall of unreliable depths is set higher (0.95) because a missed bad depth
+propagates into every later stage. For defect detection there is no published acceptance level
+for precision or recall in catalog quality control; the nearest human baseline is single-rater
+agreement on event classification, an intraclass correlation of about 0.4 to 0.6 for
+volcano-tectonic events [Mi25], which an agent should exceed. Treat that row as the first to
+revisit once pilot runs show what analysts achieve on the same cases.
+
+**Sources** (DOIs resolved; "read" means the numbers were taken from the text or abstract)
+
+| Key | Reference | Used for | Status |
+|---|---|---|---|
+| LL75 | Lee and Lahr 1975, USGS Open-File Report 75-311 | location quality grades: grade A is RMS below 0.15 s, horizontal error at most 1 km, vertical at most 2 km; nearest station within the depth or 5 km | read |
+| H12 | Hauksson et al. 2012, BSSA, doi:10.1785/0120120010 | 90% of absolute errors below 0.75 km horizontal and 1.25 km vertical; relative below 0.1 km; shallow depths unconstrained without a station closer than twice the depth | read |
+| USGS | ANSS ComCat event terms, earthquake.usgs.gov/data/comcat/data-eventterms.php | poorly constrained depths fixed at 5, 10 or 33 km | read |
+| WS08 | Werner and Sornette 2008, JGR, doi:10.1029/2007JB005427 | magnitude errors Laplace with scale 0.1 to 0.3; offsets of 0.2 to 0.3 between agencies | read |
+| K14 | Kamer, arXiv:1410.1815 | about 100 complete events for a high or low b call, about 500 for a b uncertainty of 0.05 | read; preprint |
+| R15 | Roberts et al. 2015, JVGR, doi:10.1016/j.jvolgeores.2015.10.021 | b-value changes suspect below 200 events above Mc | read |
+| W11 | Weaver et al. 2011, GJI, doi:10.1111/j.1365-246X.2011.05015.x | expected stretching error (Eq. 20); daily dv/v scatter near 1e-4 at Parkfield, coseismic steps 5e-4 to 8e-4 | read |
+| Mi25 | Mitchinson et al. 2025, Bull. Volcanol., doi:10.1007/s00445-025-01875-4 | single-rater agreement on volcanic event classes | read |
 
 ## Two kinds of case
 
