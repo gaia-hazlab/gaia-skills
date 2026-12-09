@@ -57,6 +57,13 @@ A stage starts only when the gate of the stage before it has a passing record.
 | 10 | Audit | No automatic failure; no rubric criterion below 2 |
 | 11 | Write-up from the claims ledger | The scientist releases |
 
+Four sibling skills in this plugin hold the detailed procedure for parts of this table: the
+`setting-up-a-study-region` skill writes the region configuration before stage 0; the
+`assessing-depth-reliability` skill is the depth gate of stage 2 and must pass before any
+depth-based claim; the `preregistering-hypothesis-tests` skill fixes the statistic and decision
+table before stage 8 or any other test; the `guarding-data-integrity` skill covers ingest,
+pair files, imputed values, provenance and release at every stage.
+
 Stages 5 to 8 may run in parallel once 3 and 4 have passed. Drivers computed before stage 3 will
 have to be redone. [references/methods.md](references/methods.md) gives the gate and the limits
 to state for each analysis.

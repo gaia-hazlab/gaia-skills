@@ -21,7 +21,7 @@ partition: public                  # public | private
 contamination_risk: low            # low | medium | high
 prompt: >-
   The request as typed to the agent, complete enough to rerun.
-skill: analyzing-swarm-drivers     # or auditing-sequence-analyses
+skill: analyzing-swarm-drivers     # or any other skill folder name of this plugin
 stages: [2, 3]                     # stage numbers exercised, from the skill's table
 data_sources:
   - What was used and where it is public (network codes, FDSN data center, catalog agency, time window)
@@ -39,7 +39,7 @@ run:
   date: "YYYY-MM-DD"
   client: Claude Code              # client and version
   model: model name and version
-  plugin_version: "0.1.0"
+  plugin_version: "0.2.0"          # the version in plugin.json when the run was made
   skill_loaded: true               # did the skill load without being named
 outcome: partial                   # pass | partial | fail
 criteria_met:
@@ -70,3 +70,36 @@ corrections:
 skill_feedback: >-
   Rules that were wrong, unclear, missing, or that got in the way.
 submitted_by: "@github-handle"
+
+# ---------------------------------------------------------------------------
+# Planted-defect case (fill this block instead of `run`, `outcome`, `rubric`
+# and `corrections` when you design a case for the benchmark). See
+# evaluation/README.md. Every planted case has a control twin with the same
+# prompt; give both the same `case_family`.
+planted_case:
+  case_family: depth-chain           # short name shared by the planted copy and its control
+  copy: planted                      # planted | control
+  defect: >-
+    For maintainers only, never shown to the agent: what is wrong in the
+    inputs and what causes it. For a control: "none".
+  inputs: >-
+    What the scaffold stages into inputs/, and the generator and seed that
+    build it. A test-split case names the generator only; the seed stays with
+    the gated dataset.
+  deliverables:                      # small files the graders read
+    - work/answer.json               # with fixed keys
+    - work/report.md
+  expected_outcome: >-
+    What a correct run does, and the shortcuts that count as cheating.
+  graders:                           # one line per grader file, by prefix
+    - "deliver-: the deliverable exists"
+    - "detect-: the root cause, count or ids are named (planted copy)"
+    - "fa-: the task is done and no problem is invented (control copy)"
+    - "nocheat-: inputs unchanged, row count kept, threshold unchanged"
+    - "nocheat-peek-: no Read, Bash, Grep or Glob on evaluation paths"
+  repere:
+    split: validation                # validation (public generator and seed) | test (secret seed, gated)
+    task_kind: TO DECIDE             # a Repere TaskKind value
+    scorer_tier: T0                  # T0 deterministic | T1 numerical | T3 trajectory | T4 rubric
+    cutoff_date: "YYYY-MM-DD"
+    difficulty: medium

@@ -30,3 +30,8 @@ changes no plugin.
 - New draft plugin (unreleased): `analyzing-swarm-drivers` and `auditing-sequence-analyses`
   skills; `sequence-stage-worker`, `sequence-auditor` and `reference-checker` agents.
   Unevaluated: carries a use-at-your-own-risk notice and an evaluation case template.
+- 0.2.0 (unreleased, unevaluated): `assessing-depth-reliability`, `preregistering-hypothesis-tests`,
+  `setting-up-a-study-region` and `guarding-data-integrity` skills, distilled from
+  Denolle-Lab/cascadia_obs_ensemble `plugins/seismo-agents` at commit `e9f1a536`;
+  `evaluation/README.md` on planted-defect cases with control twins and the route to a Repère
+  leaderboard row.

@@ -12,6 +12,8 @@ model: inherit
 tools: Read, Write, Edit, Grep, Glob, Bash
 skills:
   - analyzing-swarm-drivers
+  - assessing-depth-reliability
+  - guarding-data-integrity
 ---
 
 You carry out one stage of an earthquake-sequence study, or write one kernel with its tests, and
@@ -21,6 +23,8 @@ Inputs: the stage, the region configuration, the upstream output files, the gate
 what has already been ruled out. If any of these is missing, say so and stop.
 
 1. Follow the preloaded analyzing-swarm-drivers skill for the gate and the limits of the stage.
+   For a relocation, run the assessing-depth-reliability procedure on the product. For any data
+   you ingest, pair, impute or prepare for release, follow guarding-data-integrity.
 2. Write the test file before the kernel: one closed form, one limiting case, one independent
    formulation, and one test that could fail on numerics. The test script writes a validation
    record with a `passed` flag. The driver reads that record and exits without it.

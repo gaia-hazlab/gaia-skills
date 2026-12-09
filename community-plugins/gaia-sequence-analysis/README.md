@@ -14,9 +14,11 @@ catalog and waveforms to an interpretation, and a framework for scientists to tr
 what happened, and so build the evaluation dataset that does not exist yet. The skills say what
 order to work in, which check must pass before a number is reported, how to keep claims
 traceable, and how to have a result audited by a reader who has not seen the reasoning. They
-come from one agent-assisted swarm study that was carried through and then audited, so they
-encode the lessons of a single case. They hold method and review rules, not results of that
-study. For the seismology part of GAIA. Maintainer: @mdenolle.
+come from one agent-assisted swarm study that was carried through and then audited, and from the
+rules and checks of one agent-assisted catalog and velocity-model project (see
+[Provenance](#provenance)), so they encode the lessons of two projects by one group. They hold
+method and review rules, not results of those projects. For the seismology part of GAIA.
+Maintainer: @mdenolle.
 
 **What comes next.** Evaluation. See [Help evaluate these skills](#help-evaluate-these-skills).
 
@@ -29,6 +31,10 @@ While `released: false` in `docs/catalog.yml`, no marketplace lists the plugin. 
 | --- | --- |
 | `analyzing-swarm-drivers` | The lead's method: twelve stages with gates (preflight, catalog, relocation, end-to-end synthetic, structures, source parameters, mechanisms, medium properties, drivers, working models, audit, write-up), the loop inside each stage, hard rules, the four records (step list, validation records, claims ledger, decision log), and references on traps, methods, interpretation, preflight and roles |
 | `auditing-sequence-analyses` | An independent audit against a 13-criterion rubric with five automatic failures; carries its own copy of the rubric and the trap list so an auditor loads nothing else |
+| `assessing-depth-reliability` | Decides which depths may be interpreted: above-surface and no-clamp checks, velocity-model audit (start-model nodes, unresolved nodes, start model suited to the setting), model-swap relocation, nearest-station jackknife, station-distance trend, offsets against independent catalogs; a verdict per tectonic unit |
+| `preregistering-hypothesis-tests` | Writes and commits `RULES.md` (hypotheses, statistic, decision table, controls, power from counts) before any test statistic, then checks the order from git history; bundles the rules template |
+| `setting-up-a-study-region` | Drafts `region.yaml` from public sources with depth datums, licences, candidate velocity models, tectonic units and driver series, and a sign-off list; never signs it; bundles an annotated template |
+| `guarding-data-integrity` | Never clamp or drop to pass a check; `error` is not `pass`; station and coverage checks; self-pairs; non-earthquake sources; magnitude scales; imputation ledger; per-run provenance manifest; downstream invalidation; licence and release gates |
 
 ## Agents
 
@@ -36,7 +42,7 @@ Claude Code and Cursor only. Other clients get the method from the skills.
 
 | Agent | Tools | What it does |
 | --- | --- | --- |
-| `sequence-stage-worker` | Read, Write, Edit, Grep, Glob, Bash | Carries out one stage or writes one kernel with its tests; hands back outputs and a validation record; does not interpret. No web tools: only the reference checker reaches the web |
+| `sequence-stage-worker` | Read, Write, Edit, Grep, Glob, Bash | Carries out one stage or writes one kernel with its tests; hands back outputs and a validation record; does not interpret. Preloads `analyzing-swarm-drivers`, `assessing-depth-reliability` and `guarding-data-integrity`. No web tools: only the reference checker reaches the web |
 | `sequence-auditor` | Read, Grep, Glob, Bash | Audits claims from the ledger and the files. `Bash` is granted so it can rerun the study's own tests and inspect outputs; its instructions forbid editing, but that is an instruction, not a sandbox (see below) |
 | `reference-checker` | WebSearch, WebFetch | Verifies references against registries and finds prior work. It has no file tools, so it cannot read study data |
 
@@ -47,6 +53,8 @@ Claude Code and Cursor only. Other clients get the method from the skills.
 | `python skills/analyzing-swarm-drivers/scripts/check_ledger.py claims_ledger.yaml [--release]` | Checks the claims ledger: required fields, the test each claim type needs, and that the files named exist. Reads the ledger; writes nothing | None |
 | `python skills/analyzing-swarm-drivers/scripts/check_ledger.py --self-test` | The checker's six built-in cases | None |
 | The study's own scripts and tests, through its runner | The stage worker runs analysis steps; the auditor reruns tests under ten minutes. This is the user's own study code, which this plugin neither ships nor vets | Only what the study's scripts do; the skills tell the agent to ask before any download above 1 GB |
+| `git log`, `git merge-base --is-ancestor` in the study repository (`preregistering-hypothesis-tests`) | Reads the history to check that the rules were committed before the results. Writes nothing | None |
+| `git commit` of `RULES.md` in the study repository (`preregistering-hypothesis-tests`) | Commits the pre-registration file alone, before the analysis. Never pushes | None |
 | `pip install pyyaml` or the equivalent in the study environment | Only if PyYAML is missing, and only after the user agrees | The package index |
 | Web search and page fetch (`reference-checker` only) | Looks up references in Crossref, DOI resolvers and publisher pages | Yes: registry and publisher sites. Its instructions keep study results and personal names out of every query |
 
@@ -76,8 +84,10 @@ leave pushing, sending and publishing to the scientist.
 | Tried by a scientist other than the author? | No |
 | Used by a fresh agent session on a study from start to finish? | No |
 | Rubric scored by its own auditor on a real study? | No |
-| Number of studies the rules were drawn from | One |
-| What has been checked | The plugin loads in Claude Code, passes `pixi run check-all`, and the two bundled scripts pass their self-tests |
+| Number of projects the rules were drawn from | Two: one swarm study (first two skills), one catalog and velocity-model project (the four skills added in 0.2.0) |
+| Repère leaderboard row for any skill of this plugin? | No. [evaluation/README.md](evaluation/README.md) says how a case becomes one |
+| Evaluation cases built for this plugin | None. The case families are designed, not built |
+| What has been checked | The plugin passes `pixi run check-all`, and the two bundled scripts pass their self-tests. The four skills added in 0.2.0 have not been loaded in a client session |
 | Loading in Codex, Cursor, Copilot | Not tested |
 
 Expect the stage gates, the rubric thresholds and the ledger fields to change as cases come in.
@@ -87,6 +97,10 @@ Expect the stage gates, the rubric thresholds and the ledger fields to change as
 The skills become trustworthy only through cases: a request, what the agent did with the skills
 loaded, and what a scientist judged right or wrong. The aim is a shared set of such cases across
 regions and people, which can then be run again whenever a skill or a model changes.
+
+Two ways to contribute: a field report from a real run (steps below), or a planted-defect case
+with its control twin, which is what becomes a Repère leaderboard row and so the only route to
+the "evaluated" badge. [evaluation/README.md](evaluation/README.md) explains both.
 
 1. Pick a sequence with public data. A sequence with a published study is best, because the
    paper gives something to compare against.
@@ -106,6 +120,24 @@ The first fields of the template follow the golden-task format of
 [gaia-agentic-ai](https://github.com/gaia-hazlab/gaia-agentic-ai), whose golden suite today
 covers the data-downloader agent only. Folding sequence-analysis cases into that suite is
 proposed, not done.
+
+## Provenance
+
+| Skills | Distilled from |
+| --- | --- |
+| `analyzing-swarm-drivers`, `auditing-sequence-analyses` | One agent-assisted swarm study and its external audit |
+| `assessing-depth-reliability` | `skills/depth-reliability/SKILL.md`, `CONSTITUTION.md` (sections A and B), `agents/relocation.md`, `agents/tomography.md`, `docs/DESIGN.md` (sections 1 and 4) and the defaults of `lib/seismo_agents/depth.py` and `locate1d.py` |
+| `preregistering-hypothesis-tests` | `skills/preregister/SKILL.md` and `templates/RULES_template.md`, `CONSTITUTION.md` (section C), `agents/interpretation.md`, `docs/DESIGN.md` (section 3.7) |
+| `setting-up-a-study-region` | `skills/region-setup/SKILL.md`, `agents/region-bootstrap.md`, `regions/README.md`, `regions/template.yaml`, `docs/DESIGN.md` (section 5) |
+| `guarding-data-integrity` | `CONSTITUTION.md` (sections A, D, E, F), `agents/data-ingest.md`, `agents/characterization.md`, `agents/imputation.md`, `skills/verify/SKILL.md`, `docs/DESIGN.md` (sections 3.2, 3.3, 3.6) |
+| `evaluation/README.md` | `docs/EVALUATION.md` and `evals/` |
+
+All paths in the table from the second row on are under `plugins/seismo-agents/` of
+[Denolle-Lab/cascadia_obs_ensemble](https://github.com/Denolle-Lab/cascadia_obs_ensemble) (MIT),
+branch `agents/plugin-v0`, commit `e9f1a536` (2026-12-07). The text was rewritten as general
+method: no results, station names, event ids or values of that study. Its Python tools
+(`bin/seismo`, `lib/seismo_agents/`), hooks, workflows, region files, prior registry and
+evaluation fixtures are not bundled; each skill says which tool it replaces with a manual step.
 
 ## Install
 
