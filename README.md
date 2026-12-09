@@ -43,16 +43,17 @@ badge back to "not evaluated" until the new version is scored. The full rule is 
 
 The [catalog](docs/catalog.md) groups plugins by these categories. It is generated from the
 repository, so it is always current. The last column lists work that exists in other projects
-and is meant to come here; none of it is in this repository yet.
+and is meant to come here; none of it is in this repository yet. Private repositories are named
+without a link.
 
 | Category | In this repository | Coming from other projects |
 | --- | --- | --- |
-| Research practice | `gaia-core`: write and review skills and agents | Overleaf sync and LaTeX compilation; general-purpose multi-agent research workflows |
+| Research practice | `gaia-core`: write and review skills and agents | Overleaf sync and LaTeX compilation (`gaia-overleaf-bridge`, in progress); general-purpose multi-agent research workflows (Denolle-Lab/gaia-multi-agent-harness, private) |
 | Data I/O | `gaia-data-downloader`: hydroclimate download scripts | Data staging agent for [gaia-cli](https://github.com/gaia-hazlab/gaia-cli) |
-| Seismology | `gaia-seismology`: correct phase-pick timing. `gaia-sequence-analysis` (draft, unreleased): swarm and sequence analysis | Seismic analyst agents from [cascadia_obs_ensemble](https://github.com/Denolle-Lab/cascadia_obs_ensemble); phase picking on DAS and broadband data |
-| Geodesy and remote sensing | none yet | GNSS-IR soil moisture; SAR and InSAR processing |
-| Sensor networks | none yet | Network atlases such as [rainier-seismic-atlas](https://github.com/Denolle-Lab/rainier-seismic-atlas); sensor observatory audits |
-| Infrastructure | none yet | AWS and serverless processing; HPC and container workflows |
+| Seismology | `gaia-seismology`: correct phase-pick timing. `gaia-sequence-analysis` (draft, unreleased): swarm and sequence analysis | Seismic analyst agents from [cascadia_obs_ensemble](https://github.com/Denolle-Lab/cascadia_obs_ensemble) and AgentSeismo (jiuyal2/AgentSeismo, private); phase picking on DAS and broadband data (arose1234/denopick_dasbb_2026, private) |
+| Geodesy and remote sensing | none yet | GNSS-IR soil moisture from the EarthScope cloud archive (gaia-hazlab/gnssir-earthscope-cloud, private); SAR and InSAR processing |
+| Sensor networks | none yet | COSZO atlas, a geophysical sensor observatory atlas built by Maleen Kidewela; network atlases such as [rainier-seismic-atlas](https://github.com/Denolle-Lab/rainier-seismic-atlas) |
+| Infrastructure | none yet | Serverless ambient-noise processing on AWS Lambda (noisepy/aws_lambda_noisepy, private); HPC and container workflows |
 | Data assimilation | none yet | Wavefield assimilation ([da-instaseis](https://github.com/Denolle-Lab/da-instaseis)); ground-failure prediction ([da-seis-groundfailure](https://github.com/gaia-hazlab/da-seis-groundfailure)) |
 
 ## Works with
