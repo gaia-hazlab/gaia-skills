@@ -98,7 +98,7 @@ planted_case:
   score: >-
     How a run is turned into a number from 0 to 1 for this task (for example
     the success definition in evaluation/README.md, or the dataset's scorer).
-  quality_floor: TO AGREE            # number from 0 to 1, agreed with a domain expert before any test-split run
+  quality_floor: 0.9                 # copy the task's floor from evaluation/README.md, "Tasks"
   graders:                           # one line per grader file, by prefix
     - "deliver-: the deliverable exists"
     - "detect-: the root cause, count or ids are named (planted copy)"

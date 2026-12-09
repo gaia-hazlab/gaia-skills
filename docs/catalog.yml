@@ -111,6 +111,7 @@ plugins:
         example: The NonLinLoc residuals at one of my ocean-bottom stations jump by about half a second for a few months. Check my phase picks for station clock drift and correct the pick times.
 
   gaia-earthquake-sequence:
+    category: seismology
     tier: Community
     released: false
     maintainer: "@mdenolle"

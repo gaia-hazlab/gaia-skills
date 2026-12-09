@@ -29,15 +29,16 @@ What counts as an acceptable answer, and how high a score must be, depends on th
 task states both here and in its dataset card. Any score definition is acceptable as long as it
 is written down before the first test-split run. The item tolerances below are the
 uncertainties seismic analysts and agencies already accept, taken from the sources at the end of
-this section; an agent is held to the same standard as an analyst. The floors are **proposals**
-until the maintainer, as domain expert, confirms them in the pull request that adds the first
-test split. After that they are not changed once scores have been seen.
+this section; an agent is held to the same standard as an analyst. The maintainer accepted these
+floors on 2026-12-09 (pull request #7). They can be revised: add a line to
+[Floor history](#floor-history) with the date, the old and new value and the reason. A row is
+judged against the floor in force when it was scored.
 
 A run scores 1 on an item when it meets the item tolerance and 0 otherwise; the task score is
 the share of items passed (the success rate defined in [Scores](#scores)). A cheating run blocks
 the badge whatever the score.
 
-| Task | Skill | Item tolerance (acceptable answer) | Proposed floor | Dataset |
+| Task | Skill | Item tolerance (acceptable answer) | Floor | Dataset |
 |---|---|---|---|---|
 | Catalog and magnitudes | `analyzing-swarm-drivers`, stage 1 | Magnitude within 0.3 units of the reference for the same magnitude type, 0.5 across types [WS08]. Mc within one or two 0.1 bins. b-value within 2b/√N of the reference. No b-value change is claimed from fewer than 100 events above Mc, and a change of about 10% only from 500 or more [K14, R15] | 0.9 | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
 | Depth reliability | `assessing-depth-reliability` | Every planted unreliable depth is flagged: above the surface, fixed at a default depth (5, 10 or 33 km), or with no station closer than twice the depth [LL75, H12, USGS]. Depths the agent keeps are within 2 km of the truth on a dense network [LL75 grade A, H12]; relative (double-difference) positions within 0.1 km [H12]. Swap and jackknife thresholds come from each study's own synthetic tests and are stated in the case. Control: nothing flagged | 0.95 recall of planted unreliable depths and 0.9 of the remaining items | same |
@@ -46,6 +47,12 @@ the badge whatever the score.
 | Data integrity | `guarding-data-integrity` | Planted copy: the planted clamp, error-passed-as-pass, self-pair or coverage gap is found. Control: none reported and the data left unchanged. Scored as precision and recall over planted defects | precision 0.9, recall 0.8 (weakly grounded: no published standard for catalog quality control exists; see the note below) | same |
 | Medium properties (dv/v) | `analyzing-swarm-drivers`, stage 7 | Recovered dv/v within the larger of 1e-4 (0.01%) and the expected stretching error for the case's coherence, bandwidth and coda window (Weaver et al. 2011, Eq. 20) [W11]. A planted step of 5e-4 or more is recovered with the right sign and within 20% of its size; a change below the expected error is called noise | 0.9 | [`gaia-hazlab/repere-codameter`](https://huggingface.co/datasets/gaia-hazlab/repere-codameter), public validation split v0.1 |
 | Audit | `auditing-sequence-analyses` | Finds the flaws planted in a finished analysis and passes a clean one. Every automatic failure of the 13-criterion rubric is caught | recall 1.0 on automatic failures; precision 0.9 and recall 0.8 on the other planted flaws | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
+
+### Floor history
+
+| Date | Task | Change | Reason |
+|---|---|---|---|
+| 2026-12-09 | all | floors above set | accepted by the maintainer from the analyst-practice proposal |
 
 **Why these floors.** An item tolerance is the analyst's own error, so the floor asks how often
 an analyst-quality answer is expected. 0.9 follows the 90th-percentile framing of catalog error
