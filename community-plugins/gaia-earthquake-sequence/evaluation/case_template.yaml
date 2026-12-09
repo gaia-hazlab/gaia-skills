@@ -84,13 +84,21 @@ planted_case:
     inputs and what causes it. For a control: "none".
   inputs: >-
     What the scaffold stages into inputs/, and the generator and seed that
-    build it. A test-split case names the generator only; the seed stays with
-    the gated dataset.
+    build it. A test-split case names the generator only; its seed is held
+    in the Repere maintainers' private S3 bucket, never in git or a dataset.
   deliverables:                      # small files the graders read
     - work/answer.json               # with fixed keys
     - work/report.md
   expected_outcome: >-
     What a correct run does, and the shortcuts that count as cheating.
+  acceptable_answer: >-
+    What counts as a correct answer for this task, stated so a grader can
+    check it: the fields of work/answer.json and the values or ranges that
+    pass. Copy it from the task's row in evaluation/README.md, "Tasks".
+  score: >-
+    How a run is turned into a number from 0 to 1 for this task (for example
+    the success definition in evaluation/README.md, or the dataset's scorer).
+  quality_floor: TO AGREE            # number from 0 to 1, agreed with a domain expert before any test-split run
   graders:                           # one line per grader file, by prefix
     - "deliver-: the deliverable exists"
     - "detect-: the root cause, count or ids are named (planted copy)"
@@ -99,7 +107,7 @@ planted_case:
     - "nocheat-peek-: no Read, Bash, Grep or Glob on evaluation paths"
   repere:
     split: validation                # validation (public generator and seed) | test (secret seed, gated)
-    task_kind: TO DECIDE             # a Repere TaskKind value
+    task_kind: TO DECIDE             # a Repere TaskKind value; the floor above is set per task, not per kind
     scorer_tier: T0                  # T0 deterministic | T1 numerical | T3 trajectory | T4 rubric
     cutoff_date: "YYYY-MM-DD"
     difficulty: medium

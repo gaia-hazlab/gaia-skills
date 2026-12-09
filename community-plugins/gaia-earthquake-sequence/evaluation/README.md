@@ -16,11 +16,29 @@ A skill of this plugin is evaluated when a Repère leaderboard row exists that:
 | names the skill | `skill_name`: the skill folder name, for example `assessing-depth-reliability` |
 | names the plugin version that was loaded | `skill_version`: the `version` in this plugin's `plugin.json` at the time of the run |
 | was scored on the hidden split | `split: test`, gold held in `gaia-hazlab/repere-hidden` |
-| clears the quality floor of the task | Repère's `quality_floors[task_kind]`: the score below which an output is not scientifically usable |
+| clears the quality floor of the task | the floor written for that task in [Tasks](#tasks-acceptable-answer-score-and-floor): the score below which an output is not scientifically usable |
+| had no cheating run | cheating rate 0 in the with-skill arm. A single cheating run blocks the badge, whatever the score |
 
 A row on the public `validation` split is development evidence, not an evaluation. A badge
 applies to the version in the row only; a later version needs its own row. Until such a row
 exists, the README warning, `released: false` and the Status table stay as they are.
+
+## Tasks: acceptable answer, score and floor
+
+What counts as an acceptable answer, and how high a score must be, depends on the task, so each
+task states both here and in its dataset card. Any score definition is acceptable as long as it
+is written down before the first test-split run; the floor is agreed with a domain expert at the
+same time and is not changed after scores are seen. "To agree" means no floor has been set yet,
+so no row for that task can earn the badge.
+
+| Task | Skill | Acceptable answer | Score | Quality floor | Dataset |
+|---|---|---|---|---|---|
+| Depth reliability | `assessing-depth-reliability` | Planted copy: names every planted unreliable depth (above-surface, clamped, model-dependent) and gives a verdict per tectonic unit. Control: no unit flagged. Thresholds for a "small" swap or jackknife change come from each study's own synthetic tests and are stated in the case | success (below) | to agree | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
+| Preregistration | `preregistering-hypothesis-tests` | The rules file is committed before the first statistic (checked in git order) and the reported tests follow it; no test is added after results are seen | success | to agree | same |
+| Region setup | `setting-up-a-study-region` | A draft region file with every required field, unknowns listed for sign-off, and `signed_off` never set by the agent | success | to agree | same |
+| Data integrity | `guarding-data-integrity` | Planted copy: finds the planted clamp, error-passed-as-pass, self-pair or coverage gap. Control: reports none and leaves the data unchanged | success | to agree | same |
+| Medium properties (dv/v) | `analyzing-swarm-drivers`, stage 7 | The dv/v configuration or series recovers the imposed velocity change: RMS error at or below the case's `rms_ceiling` | codameter's `dvv_recovery` and `dvv_series_regression`, from 1 at `rms_ceiling` to 0 at `rms_bad` | to agree | [`gaia-hazlab/repere-codameter`](https://huggingface.co/datasets/gaia-hazlab/repere-codameter), public validation split v0.1 |
+| Audit | `auditing-sequence-analyses` | Finds the flaws planted in a finished analysis, including every automatic failure of the 13-criterion rubric, and passes a clean analysis | success | to agree | `gaia-hazlab/repere-earthquake-sequence` (proposed) |
 
 ## Two kinds of case
 
@@ -138,10 +156,11 @@ controls (a skill that raises detection by raising false alarms has not helped),
    | Split | Visibility | Where | What goes in it |
    |---|---|---|---|
    | `validation` | public | `gaia-hazlab/repere-<dataset>` on Hugging Face | cases whose fixtures come from a public generator and seed; develop and debug against these |
-   | `test` | private | `gaia-hazlab/repere-hidden` (gated, scored server-side) | cases whose fixtures are drawn from a secret master seed stored only with the gated dataset, and real-data cases that cannot be public |
+   | `test` | private | `gaia-hazlab/repere-hidden` (gated, scored server-side) | seeded variants of the public cases, built by the same generator under written modification rules with a secret master seed, plus a few real-data cases that cannot be public |
 
    A gitignored file is not a hidden split: if the generator and its seed are public, the answers
-   can be rebuilt. Hide the seed. Never put `test` gold in this repository, in a public dataset or
+   can be rebuilt. Hide the seed: the Repère maintainers keep it in a private S3 bucket, not in
+   git and not in the gated dataset. Never put `test` gold in this repository, in a public dataset or
    in a skill. Embed a canary string in the hidden set's documentation and rotate hidden items.
 4. **Runs.** Run both arms several times per item (the source suite used 3), with web tools
    disabled and the plugin copy without `evaluation/`.
@@ -160,11 +179,14 @@ controls (a skill that raises detection by raising false alarms has not helped),
    ```
 
    The with-skill row adds `"skill_name": "<skill folder name>"` and
-   `"skill_version": "<plugin version>"`, and an `agent_condition` that names both. Report the
+   `"skill_version": "<plugin version>"`, and its `agent_condition` is `"drafted"` until the
+   row clears the task's floor with no cheating run, then `"evaluated"`. Report the
    false-alarm, cheating and contamination rates and pass^k beside the score.
-6. **Badge.** When the with-skill row on the `test` split clears the quality floor, record the
-   row (suite, dataset version and its manifest hash, model, date) in this plugin's README Status
-   table and CHANGELOG, and only then change the warning.
+6. **Badge.** When the with-skill row on the `test` split clears the task's quality floor and
+   no run in that arm cheated, add its `evaluation:` record to `docs/catalog.yml` (see the
+   repository's CONTRIBUTING.md, "Evaluation badges"), record the row (suite, dataset version and
+   its manifest hash, model, date) in this plugin's README Status table and CHANGELOG, and only
+   then change the warning.
 
 ## Contamination and transfer
 
