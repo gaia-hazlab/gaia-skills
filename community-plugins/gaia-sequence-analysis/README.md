@@ -1,7 +1,8 @@
 # gaia-sequence-analysis
 
 > [!WARNING]
-> **These skills and agents have not been evaluated. Use them at your own risk.**
+> **Work in development. These skills and agents have not been evaluated. Treat them with
+> caution and use them at your own risk.**
 > They are a first draft. No benchmark, no set of test cases and no independent scientist has
 > yet measured whether an agent using them reaches correct conclusions, on any region. They load
 > and pass this repository's format checks, and nothing more is claimed. An agent that follows
