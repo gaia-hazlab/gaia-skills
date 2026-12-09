@@ -14,6 +14,16 @@ Scientific Software Engineering Center's plugin collection. Plugins use the
 [Agent Plugins](https://agent-plugins.org/specification) format, so the skills also work in
 GitHub Copilot, Codex, Cursor and OpenCode.
 
+> [!WARNING]
+> **Work in development. These skills have not been evaluated. Treat them with caution.**
+> No skill in this repository has yet been measured against reference results or tried end to
+> end by a scientist other than its author. The one exception in progress is the
+> `gaia-data-downloader` agent, which has golden tasks in
+> [gaia-agentic-ai](https://github.com/gaia-hazlab/gaia-agentic-ai). Passing this repository's
+> checks means a plugin loads and meets the format and security rules, not that an agent using
+> it reaches correct results. Check every number, script and interpretation an agent produces
+> before you rely on it. Skills, rules and file formats will change without notice.
+
 ## Install
 
 In Claude Code:

@@ -117,6 +117,24 @@ rg -n --hidden -P "[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{FEFF}]
 If a check fails, ask for a change. Don't merge with a note to fix later. Report anything that
 looks deliberately malicious privately as described in [SECURITY.md](SECURITY.md).
 
+## Evaluation badges
+
+A plugin README shows one of two badges under its title.
+
+| Badge | Markdown (from a plugin README) |
+| --- | --- |
+| ![GAIA: not evaluated](docs/badges/gaia-not-evaluated.svg) | `![GAIA: not evaluated](../../docs/badges/gaia-not-evaluated.svg)` |
+| ![GAIA: evaluated](docs/badges/gaia-evaluated.svg) | `![GAIA: evaluated](../../docs/badges/gaia-evaluated.svg)` |
+
+A plugin starts as **not evaluated**. A skill or agent is **evaluated** only when the
+[Repère evaluation leaderboard](https://mdenolle.github.io/repere/) shows a row for it that
+clears the quality floor of its task. That row must name the skill in `skill_name` and the
+plugin version in `skill_version`, so the result applies to the code in this repository and not
+to an earlier draft. Next to the badge, the README links that row and gives the suite, the score
+and the floor. A plugin carries the green badge only when every skill and agent it ships is
+evaluated. A change in behaviour that bumps the plugin's version returns it to
+**not evaluated** until a new row for that version clears the floor.
+
 ## Changelog and versions
 
 Add a line to [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]` for the plugin you changed.
