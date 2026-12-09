@@ -16,6 +16,11 @@ changes no plugin.
 
 - New plugin: `authoring-gaia-skills` skill and `skill-reviewer` agent.
 
+### gaia-overleaf-bridge
+
+- New plugin: `syncing-overleaf-projects` and `compiling-latex-papers` skills, `overleaf-publisher`
+  agent, 24 sync and 5 compile test cases, evaluation plan and pilot cases under `evals/`.
+
 ### gaia-data-downloader
 
 - Ported from uw-ssec/savvy at commit `e1084bb`, where it was unreleased.

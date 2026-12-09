@@ -57,3 +57,12 @@ plugins:
     skills:
       correcting-pick-timing:
         example: The NonLinLoc residuals at one of my ocean-bottom stations jump by about half a second for a few months. Check my phase picks for station clock drift and correct the pick times.
+
+  gaia-overleaf-bridge:
+    tier: Community
+    maintainer: "@mdenolle"
+    skills:
+      compiling-latex-papers:
+        example: Overleaf says Undefined control sequence at every \citep in my AGU paper. Check that paper/ compiles and fix the bibliography.
+      syncing-overleaf-projects:
+        example: Put the paper in paper/ on my blank Overleaf project and bring my co-authors' edits back when they change it.

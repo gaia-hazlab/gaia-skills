@@ -73,6 +73,28 @@
             ],
             "category": "community",
             "strict": false
+        },
+        {
+            "name": "gaia-overleaf-bridge",
+            "source": "./community-plugins/gaia-overleaf-bridge",
+            "description": "Take a paper from a git repository to a compiling Overleaf project and keep both in step: fast-forward-only sync over Overleaf's git remote, a compile check that explains journal-template failures, and BibTeX from DOI registries",
+            "author": {
+                "name": "GAIA HazLab",
+                "url": "https://github.com/gaia-hazlab"
+            },
+            "repository": "https://github.com/gaia-hazlab/gaia-skills",
+            "license": "MIT",
+            "keywords": [
+                "gaia",
+                "overleaf",
+                "latex",
+                "bibtex",
+                "git",
+                "publishing",
+                "agu"
+            ],
+            "category": "community",
+            "strict": false
         }
     ]
 }

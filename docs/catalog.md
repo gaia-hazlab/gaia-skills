@@ -3,7 +3,7 @@
 
 # Skill catalog
 
-Every skill, command, and agent in a released plugin: 3 skills, 0 commands, and 2 agents across 3 plugins.
+Every skill, command, and agent in a released plugin: 5 skills, 0 commands, and 3 agents across 4 plugins.
 
 Skills activate on their own. Claude reads each skill's `description` and loads the skill when
 your request matches it, so you don't call a skill by name. The **Trigger phrases** column is
@@ -29,6 +29,7 @@ To report a problem with a skill, open an issue and mention its maintainer.
 | --- | --- | ---: | ---: | ---: | --- |
 | Core | [gaia-core](#gaia-core) | 1 | 0 | 1 | @mdenolle |
 | Community | [gaia-data-downloader](#gaia-data-downloader) | 1 | 0 | 1 | @gaia-hazlab |
+| Community | [gaia-overleaf-bridge](#gaia-overleaf-bridge) | 2 | 0 | 1 | @mdenolle |
 | Community | [gaia-seismology](#gaia-seismology) | 1 | 0 | 0 | @mdenolle |
 
 ## Core plugins
@@ -58,6 +59,19 @@ Source: [`community-plugins/gaia-data-downloader`](../community-plugins/gaia-dat
 **Agents.** Claude delegates to an agent when the task fits; to choose one yourself, ask for it by name (for example, "use the data-downloader agent to ...").
 
 - [`data-downloader`](../community-plugins/gaia-data-downloader/agents/data-downloader.md): Use this agent when the user needs to generate data download scripts for hydroclimatological data sources including CONUS404, HRRR, WRF-CMIP6, PRISM, Stage IV, USGS, ORNL DAYMET, DEM/SRTM, Synoptic, or IRIS seismic data.
+
+### gaia-overleaf-bridge
+
+Source: [`community-plugins/gaia-overleaf-bridge`](../community-plugins/gaia-overleaf-bridge). Maintainer: @mdenolle.
+
+| Tier | Plugin | Skill | What it does | Trigger phrases | Example prompt | Maintainer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Community | gaia-overleaf-bridge | [`compiling-latex-papers`](../community-plugins/gaia-overleaf-bridge/skills/compiling-latex-papers/SKILL.md) | Checks that a LaTeX paper folder compiles the way Overleaf will compile it (pdflatex, bibtex, two more passes on a scratch copy), explains each failure with its fix, and builds or verifies the .bib from DOI and arXiv registries through doi.org. | “does my paper compile”, “Overleaf shows an error”, “citations print as ?”, “build the bibliography”, “check my references” | Overleaf says Undefined control sequence at every \citep in my AGU paper. Check that paper/ compiles and fix the bibliography. | @mdenolle |
+| Community | gaia-overleaf-bridge | [`syncing-overleaf-projects`](../community-plugins/gaia-overleaf-bridge/skills/syncing-overleaf-projects/SKILL.md) | Sets up and runs a two-way sync between one folder of a git repository (a paper: .tex or pandoc markdown, figures, .bib) and an Overleaf project, over Overleaf's own git remote, with a bundled Python script that three-way merges and only ever pushes fast-forwards. | “put the paper on Overleaf”, “connect this repo to Overleaf”, “bring my co-authors' Overleaf edits back”, “sync with Overleaf”, “forced push prohibited”, “Authentication failed”, “refusing to merge unrelated histories” | Put the paper in paper/ on my blank Overleaf project and bring my co-authors' edits back when they change it. | @mdenolle |
+
+**Agents.** Claude delegates to an agent when the task fits; to choose one yourself, ask for it by name (for example, "use the overleaf-publisher agent to ...").
+
+- [`overleaf-publisher`](../community-plugins/gaia-overleaf-bridge/agents/overleaf-publisher.md): Use this agent when the user wants a paper kept in a git repository (LaTeX or pandoc markdown, figures, a .bib) taken to a compiling Overleaf project and kept in step with it: first setup, day-to-day sync of co-authors' Overleaf edits, an Overleaf compile error, a bibliography to build or verify, or journal figures to resize.
 
 ### gaia-seismology
 

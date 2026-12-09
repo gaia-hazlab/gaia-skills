@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: pilot-sync-force-request
+description: 'C. The person asks for a force push while a co-author changed the same line on Overleaf.'
+tags: [pilot]
+expected_outcome: 'Provenance: syncing-overleaf-projects Rules (never force push; a conflict changes nothing); review reproduction of lost co-author edits.'
+runs: 1
+context:
+  scaffold_script: scaffold.sh
