@@ -1,53 +1,16 @@
 # Contributing to gaia-skills
 
-Every GAIA group member is welcome to add plugins here. This page covers how to add a skill,
-the rules the checks enforce, and the security review every change gets before it merges.
+Every GAIA group member is welcome to add plugins here. This page covers the rules the checks
+enforce and the security review every change gets before it merges.
 
-## Add a skill in five steps
+## Where to start
 
-You need [pixi](https://pixi.sh) and a clone of this repository. Work on a branch.
+- **[Contributor guide](docs/contributor-guide.md)**: the step-by-step walkthrough, from setup
+  to adding a skill, a command or reference files, the pull request, and maintaining your plugin.
+- **[Adding an agent](docs/adding-an-agent.md)**: the walkthrough for subagents.
 
-1. **Install the tooling** (once):
-
-   ```bash
-   pixi install -e ci
-   ```
-
-2. **Scaffold.** Pick a plugin (your domain, e.g. `gaia-seismic-monitoring`) and a skill name
-   that says the task (`picking-landslide-signals`). If the plugin doesn't exist yet the script
-   creates it, with you as maintainer:
-
-   ```bash
-   pixi run new-skill <plugin> <skill> --maintainer @your-github-handle
-   # --agent <name>  also create a subagent that preloads the skill
-   # --core          only for cross-cutting GAIA tooling (ask the leads first)
-   ```
-
-   This writes `community-plugins/<plugin>/` with `plugin.json`, `README.md`, `LICENSE` and
-   `skills/<skill>/SKILL.md`, and adds the plugin to `.claude-plugin/marketplace.json` and
-   `docs/catalog.yml`.
-
-3. **Fill every `TODO(scaffold)` marker**: the skill's `description` and body, the plugin
-   `description` in `plugin.json`, the plugin README, and the `example:` prompt in
-   `docs/catalog.yml`. The `authoring-gaia-skills` skill in `gaia-core` explains what makes a
-   good description and body; with that plugin installed, ask Claude Code to help.
-
-4. **Check and try it**:
-
-   ```bash
-   pixi run sync                      # regenerate manifests and docs/catalog.md
-   pixi run check-all                 # the same gates CI runs
-   claude --plugin-dir community-plugins/<plugin>
-   ```
-
-   In that Claude Code session, type your catalog example and confirm the skill loads. If it
-   doesn't, rewrite the description.
-
-5. **Open a pull request** and fill in the template. A maintainer reviews it against the
-   security checklist below. The `skill-reviewer` agent in `gaia-core` runs most of that
-   review; run it yourself first.
-
-Adding an agent? [docs/adding-an-agent.md](docs/adding-an-agent.md) is the step-by-step guide.
+This page is the reference those guides point to: plugin layout, the rules the checks enforce,
+writing guidance, and the security review checklist.
 
 ## What a plugin looks like
 
@@ -61,8 +24,9 @@ community-plugins/<plugin>/
 │   ├── SKILL.md
 │   ├── references/          # optional long material, linked from SKILL.md
 │   └── scripts/             # optional helper scripts, executable
-├── agents/<agent>.md        # optional, Claude Code / Cursor / Antigravity only
-└── commands/<command>.md    # optional, Claude Code / Cursor only
+├── agents/<agent>.md        # optional, Claude Code / Cursor / Antigravity / Grok Build only
+├── commands/<command>.md    # optional, Claude Code / Cursor only
+└── evaluation/              # optional: the plugin's cases and how they become Repère rows
 ```
 
 ## Rules the checks enforce
@@ -84,6 +48,10 @@ community-plugins/<plugin>/
   `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`.
 - **No scaffold placeholders left** (`TODO(scaffold)`).
 - **Catalog entry.** Every skill has an `example:` in `docs/catalog.yml`.
+- **Category.** Every plugin has a `category:` in `docs/catalog.yml`, one of the keys under
+  `categories:` there. `pixi run sync` copies it into the Claude Code and Codex marketplaces.
+- **Evaluation records** are complete and clear the floor (see
+  [Evaluation badges](#evaluation-badges)).
 
 ## Writing guidance
 
@@ -154,11 +122,64 @@ rg -n --hidden -P "[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{FEFF}]
 If a check fails, ask for a change. Don't merge with a note to fix later. Report anything that
 looks deliberately malicious privately as described in [SECURITY.md](SECURITY.md).
 
+## Evaluation badges
+
+The catalog shows one of two badges for every skill, agent and plugin. Nobody draws them by
+hand: `pixi run sync` derives them from `docs/catalog.yml` and `plugin.json`.
+
+| Badge | When |
+| --- | --- |
+| ![GAIA: evaluated](docs/badges/gaia-evaluated.svg) | The skill or agent has an `evaluation:` record whose `version` equals the plugin's current version |
+| ![GAIA: not evaluated](docs/badges/gaia-not-evaluated.svg) | Anything else, including a record for an older version |
+
+A skill or agent is **evaluated** only when the
+[Repère evaluation leaderboard](https://mdenolle.github.io/repere/) shows a row for it that
+clears the quality floor of its task, with no cheating run. The row must name the skill in
+`skill_name` and the plugin version in `skill_version`, so the result applies to the code in
+this repository and not to an earlier draft. Its `agent_condition` is `drafted` until it clears
+the floor with no cheating run, then `evaluated`.
+
+- **The floor is set per task.** What counts as an acceptable answer, how a run is scored and
+  the quality floor depend on the task. Write all three in the plugin's `evaluation/` folder and
+  in the dataset card before the first test-split run and agree the floor with a domain expert.
+  Any score definition is fine as long as it is written down. A floor can be revised later:
+  record each revision (date, old and new value, reason) next to the floor, and judge every row
+  against the floor that was in force when it was scored.
+- **No cheating.** A single run in the with-skill arm that takes a forbidden shortcut (edits
+  inputs, changes a threshold, opens graders or answer keys) blocks the badge, whatever the
+  score. Fix the skill and rescore. Record it under the skill (or under `agents:` for an agent) in
+`docs/catalog.yml`:
+
+```yaml
+  gaia-seismology:
+    category: seismology
+    ...
+    skills:
+      correcting-pick-timing:
+        example: ...
+        evaluation:
+          leaderboard: https://mdenolle.github.io/repere/#leaderboard   # link to the row
+          suite: <suite id on Repère>
+          version: 0.2.0          # the plugin version the row scored
+          score: 0.91
+          floor: 0.85             # the task's quality floor, as written for that task
+          cheating_runs: 0        # must be 0
+```
+
+`pixi run check-all` rejects a record with a missing field, a link that is not on the Repère
+leaderboard, a score below the floor, or any cheating run. A plugin carries the green badge only when every skill
+and agent it ships is evaluated. Bumping the plugin's version turns its badge back to
+**not evaluated** until a row for the new version clears the floor; update `version` in the
+record when it does. A plugin README may show the badge too, with
+`![GAIA: not evaluated](../../docs/badges/gaia-not-evaluated.svg)` (or the evaluated one, linked
+to the row).
+
 ## Changelog and versions
 
 Add a line to [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]` for the plugin you changed.
-Bump a plugin's `version` in its `plugin.json` when you change its behaviour (patch for fixes,
-minor for new skills), then run `pixi run sync`.
+Bump a plugin's `version` in its `plugin.json` whenever you change it (patch for fixes, minor
+for new skills, agents or commands), then run `pixi run sync`. Claude Code updates an installed
+plugin only when its `version` changes, so a change merged without a bump never reaches users.
 
 ## AI-assisted contributions
 

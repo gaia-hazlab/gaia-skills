@@ -8,12 +8,18 @@ changes no plugin.
 
 ### Repository
 
+- Skills grouped by research domain: `categories:` and a required `category:` per plugin in `docs/catalog.yml` (research practice, data I/O, seismology, geodesy and remote sensing, sensor networks, infrastructure, data assimilation). The catalog is grouped by category, and `pixi run sync` copies the category into the Claude Code and Codex marketplaces. `new-skill` takes `--category` for a new plugin.
+- GAIA evaluation badges (`docs/badges/`): the catalog shows "evaluated" for a skill or agent only when its `evaluation:` record in `docs/catalog.yml` names a Repère leaderboard row that clears the quality floor at the current plugin version; `check-all` validates the records.
+- README: work-in-development warning, badges, skills by domain, client compatibility (Grok Build and Meta Muse Code added), repository layout, contribution paths. Contributor guide: building for every client, and getting a skill evaluated through a Repère golden dataset.
+
+- User guide (`docs/user-guide.md`) and contributor guide (`docs/contributor-guide.md`); CONTRIBUTING.md now points to the contributor guide for the walkthrough. Corrected `docs/adding-an-agent.md`: `/agents` does not list subagents, use `claude plugin details`.
 - Guide for adding an agent: `docs/adding-an-agent.md`, linked from README and CONTRIBUTING.
 - Repository scaffold following uw-ssec/savvy: marketplace manifests for Claude Code, Codex and
   Cursor, generated skill catalog, `new-skill` scaffolder, Validate Plugins CI.
 
 ### gaia-core
 
+- 0.1.1: `authoring-gaia-skills` passes `--category` to `new-skill` for a new plugin.
 - New plugin: `authoring-gaia-skills` skill and `skill-reviewer` agent.
 
 ### gaia-data-downloader

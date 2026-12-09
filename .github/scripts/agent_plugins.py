@@ -14,8 +14,9 @@ Sources of truth:
   field (name, version, description, author, homepage, repository, license,
   keywords) is edited here and nowhere else.
 - ``.claude-plugin/marketplace.json``: the catalog. It owns the plugin list,
-  its order, each plugin's ``source``, and the Claude-only ``category`` and
-  ``strict`` fields.
+  its order, each plugin's ``source``, and the Claude-only ``strict`` field.
+- ``docs/catalog.yml``: each plugin's research-domain ``category``. ``sync``
+  copies it into the Claude catalog entry and, as its title, into the Codex one.
 
 Generated from them (``sync`` writes, ``check`` compares):
 
@@ -139,6 +140,19 @@ def unreleased(root: Path) -> set[str]:
     return {"./" + d.relative_to(root).as_posix() for d in plugin_dirs(root) if d.name in flagged}
 
 
+def categories(root: Path) -> dict[str, tuple[str, str]]:
+    """Plugin directory name -> (category key, category title), from docs/catalog.yml."""
+    path = root / METADATA
+    meta = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.is_file() else {}
+    cats = meta.get("categories") or {}
+    out = {}
+    for name, m in (meta.get("plugins") or {}).items():
+        key = m.get("category") if isinstance(m, dict) else None
+        if isinstance(key, str) and isinstance(cats.get(key), dict):
+            out[name] = (key, str(cats[key].get("title") or key))
+    return out
+
+
 def inside(path: Path, root: Path) -> bool:
     try:
         path.resolve().relative_to(root.resolve())
@@ -169,6 +183,7 @@ def expected_files(root: Path) -> dict[Path, str]:
         if (root / src / "plugin.json").is_file():
             manifests[src] = load(root / src / "plugin.json")
 
+    cats = categories(root)
     out: dict[Path, str] = {}
     for src, m in manifests.items():
         out[root / src / ".claude-plugin" / "plugin.json"] = dump(shared(m))
@@ -182,6 +197,8 @@ def expected_files(root: Path) -> dict[Path, str]:
         new = {"name": m["name"], "source": src}
         new.update({k: v for k, v in shared(m).items() if k not in ("name", "version")})
         new.update({k: v for k, v in entry.items() if k not in new and k not in SHARED})
+        if Path(src).name in cats:
+            new["category"] = cats[Path(src).name][0]
         entries.append(new)
     out[root / CATALOG] = dump({**catalog, "plugins": entries})
 
@@ -193,7 +210,8 @@ def expected_files(root: Path) -> dict[Path, str]:
             "name": m["name"],
             "source": {"source": "local", "path": e["source"]},
             "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-            "category": e.get("category", "other").replace("-", " ").title(),
+            "category": (cats[Path(e["source"]).name][1] if Path(e["source"]).name in cats
+                         else e.get("category", "other").replace("-", " ").title()),
         } for e, m in local],
     })
     out[root / CURSOR_CATALOG] = dump({
