@@ -16,7 +16,7 @@ pytest = "9.2.0.*"
 check-jsonschema = "0.38.2.*"
 
 [feature.ci.tasks]
-new-skill = { cmd = "python .github/scripts/new_skill.py", description = "Scaffold a skill (and its plugin if new): `pixi run new-skill <plugin> <skill> --maintainer @you`" }
+new-skill = { cmd = "python .github/scripts/new_skill.py", description = "Scaffold a skill (and its plugin if new): `pixi run new-skill <plugin> <skill> --maintainer @you --category <domain>`" }
 plugins-sync = { cmd = "python .github/scripts/agent_plugins.py sync", description = "Regenerate the generated plugin manifests and marketplaces" }
 plugins-check = { cmd = "python .github/scripts/agent_plugins.py check", description = "Check plugin manifests, skills and links (CI gate)" }
 plugins-check-claude = { cmd = "python .github/scripts/agent_plugins.py check --claude", description = "Run plugins-check plus `claude plugin validate --strict`" }

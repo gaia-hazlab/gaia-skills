@@ -7,6 +7,9 @@
 # `pixi run new-skill` adds the entries below for you.
 #
 # For each plugin:
+#   category:    the research domain (a key under `categories`). The catalog
+#                groups plugins by it, and `pixi run sync` copies it into every
+#                marketplace so Claude Code and Codex show it too.
 #   tier:        Core or Community (keys under `tiers`).
 #   released:    set to false while the plugin isn't ready to ship. It is still
 #                checked, but no marketplace lists it and docs/catalog.md leaves
@@ -17,10 +20,56 @@
 #                a prompt a user would type that should activate the skill.
 #                Try it in Claude Code with the plugin loaded before adding it:
 #                `claude --plugin-dir <plugin-dir>`.
+#   skills.<name>.evaluation / agents.<name>.evaluation:
+#                only once a row on the Repère leaderboard
+#                (https://mdenolle.github.io/repere/) scores this skill or agent
+#                at or above the task's quality floor. Fields: leaderboard (link
+#                to the row), suite, version (the plugin version scored), score,
+#                floor (set per task), cheating_runs (must be 0: any cheating run
+#                in the with-skill arm blocks the badge). The catalog shows the green GAIA badge while `version`
+#                equals the plugin's version, and "not evaluated" after a bump.
+#                See CONTRIBUTING.md, "Evaluation badges".
 #   skills.<name>.activates / issue:
 #                set `activates: false` and an issue number when no reasonable
 #                prompt activated the skill in testing. Fix the description and
 #                remove the flag rather than leaving it.
+
+categories:
+  research-practice:
+    title: Research practice
+    description: >-
+      How the group works: writing and syncing papers, reviewing, authoring
+      skills, general-purpose and multi-agent research workflows.
+  data-io:
+    title: Data I/O
+    description: >-
+      Finding, downloading, staging and converting data: GAIA downloaders, data
+      staging through gaia-cli, cloud-native formats.
+  seismology:
+    title: Seismology
+    description: >-
+      Seismic analyst work: phase picking and pick quality, catalogs,
+      relocation, sequence and swarm analysis, ambient noise, source studies.
+  geodesy:
+    title: Geodesy and remote sensing
+    description: >-
+      GNSS, GNSS interferometric reflectometry (GNSS-IR), InSAR and SAR
+      processing and interpretation.
+  sensor-networks:
+    title: Sensor networks
+    description: >-
+      Running and auditing live sensor networks and observatories: station
+      metadata, telemetry, state-of-health, network atlases.
+  infrastructure:
+    title: Infrastructure
+    description: >-
+      Compute and storage: cloud (AWS and others), HPC, containers, object
+      storage, cost and allocation management.
+  data-assimilation:
+    title: Data assimilation
+    description: >-
+      Combining models and observations: ensemble and variational methods,
+      forward models, observation operators, verification.
 
 tiers:
   Core: >-
@@ -36,6 +85,7 @@ plugins:
   # --- Core ------------------------------------------------------------------
 
   gaia-core:
+    category: research-practice
     tier: Core
     maintainer: "@mdenolle"
     skills:
@@ -45,6 +95,7 @@ plugins:
   # --- Community -------------------------------------------------------------
 
   gaia-data-downloader:
+    category: data-io
     tier: Community
     maintainer: "@gaia-hazlab"
     skills:
@@ -52,6 +103,7 @@ plugins:
         example: Develop a download script for CONUS404 precipitation over Washington State for 2020.
 
   gaia-seismology:
+    category: seismology
     tier: Community
     maintainer: "@mdenolle"
     skills:
@@ -59,6 +111,7 @@ plugins:
         example: The NonLinLoc residuals at one of my ocean-bottom stations jump by about half a second for a few months. Check my phase picks for station clock drift and correct the pick times.
 
   gaia-overleaf-bridge:
+    category: research-practice
     tier: Community
     maintainer: "@mdenolle"
     skills:

@@ -14,10 +14,23 @@ Sources:
   "What it does" and "Trigger phrases" columns are both cut from it, so the
   catalog can't promise a trigger the skill doesn't declare.
 - ``<plugin>/commands/*.md`` and ``<plugin>/agents/*.md`` frontmatter.
-- ``docs/catalog.yml``: what the frontmatter doesn't carry. Each plugin's tier
-  and maintainer, and an example prompt for every skill. A plugin marked
+- ``docs/catalog.yml``: what the frontmatter doesn't carry. Each plugin's
+  category, tier and maintainer, an example prompt for every skill, and the
+  Repère evaluation record of any skill or agent that has one. A plugin marked
   ``released: false`` is not ready to ship: it is validated like any other
   but left off the page (agent_plugins.py keeps it out of the marketplaces).
+- ``<plugin>/plugin.json``: the plugin version, which an evaluation record must
+  match for the skill or agent to show as evaluated.
+
+Evaluation status (the GAIA badge):
+
+- A skill or agent is *evaluated* when its ``evaluation:`` record names a
+  Repère leaderboard row whose score clears the task's quality floor and whose
+  ``version`` equals the plugin's current version, with no cheating run in the
+  with-skill arm (``cheating_runs: 0``). A record for an older version
+  is shown as not evaluated, with the version that was scored.
+- A plugin is evaluated when it has at least one skill or agent and every one
+  of them is evaluated.
 
 How the description is split:
 
@@ -34,6 +47,7 @@ Needs PyYAML.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -46,6 +60,11 @@ METADATA = Path("docs/catalog.yml")
 OUTPUT = Path("docs/catalog.md")
 # Appended to an example prompt marked `activates: false` in catalog.yml.
 ISSUES = "https://github.com/gaia-hazlab/gaia-skills/issues"
+# Every evaluation record must point at a row on this leaderboard.
+LEADERBOARD = "https://mdenolle.github.io/repere/"
+EVAL_FIELDS = ("leaderboard", "suite", "version", "score", "floor", "cheating_runs")
+BADGE_YES = "![GAIA: evaluated](badges/gaia-evaluated.svg)"
+BADGE_NO = "![GAIA: not evaluated](badges/gaia-not-evaluated.svg)"
 NOT_ACTIVATED = ("*(Not yet reliable: in testing, Claude handled this without loading the skill. "
                  "Tracked in [#{issue}]({url}).)*")
 
@@ -141,6 +160,47 @@ def anchor(title: str) -> str:
 
 # --- loading and validation --------------------------------------------------
 
+def plugin_version(pdir: Path) -> str:
+    path = pdir / "plugin.json"
+    if not path.is_file():
+        return ""
+    try:
+        return str(json.loads(path.read_text(encoding="utf-8")).get("version") or "")
+    except json.JSONDecodeError:
+        return ""
+
+
+def evaluation(rec, where: str, version: str, errors: list[str]) -> dict:
+    """Validate one `evaluation:` record; return {status, record} for the page.
+
+    status is "evaluated", "stale" (a record for another plugin version) or "none".
+    """
+    if rec is None:
+        return {"status": "none", "record": None}
+    if not isinstance(rec, dict):
+        errors.append(f"{METADATA}: {where}: evaluation must be a mapping with {', '.join(EVAL_FIELDS)}")
+        return {"status": "none", "record": None}
+    missing = [k for k in EVAL_FIELDS if rec.get(k) in (None, "")]
+    if missing:
+        errors.append(f"{METADATA}: {where}: evaluation is missing {', '.join(missing)}")
+        return {"status": "none", "record": None}
+    if not str(rec["leaderboard"]).startswith(LEADERBOARD):
+        errors.append(f"{METADATA}: {where}: evaluation.leaderboard must be a row on {LEADERBOARD}")
+    nums = [rec[k] for k in ("score", "floor")]
+    if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in nums):
+        errors.append(f"{METADATA}: {where}: evaluation score and floor must be numbers")
+        return {"status": "none", "record": None}
+    if rec["cheating_runs"] != 0:
+        errors.append(f"{METADATA}: {where}: evaluation has {rec['cheating_runs']} cheating run(s); any cheating"
+                      " run in the with-skill arm blocks the badge (fix the skill and rescore)")
+        return {"status": "none", "record": None}
+    if rec["score"] < rec["floor"]:
+        errors.append(f"{METADATA}: {where}: evaluation score {rec['score']} is below the floor {rec['floor']};"
+                      " a row that does not clear the floor is not an evaluation (remove the record)")
+        return {"status": "none", "record": None}
+    status = "evaluated" if str(rec["version"]) == version else "stale"
+    return {"status": status, "record": rec}
+
 def load(root: Path) -> tuple[dict, list[dict], list[str]]:
     """Return (metadata, plugins, errors). Each plugin dict has everything the page needs."""
     errors: list[str] = []
@@ -149,6 +209,10 @@ def load(root: Path) -> tuple[dict, list[dict], list[str]]:
         return {}, [], [f"{METADATA}: missing"]
     meta = yaml.safe_load(meta_path.read_text(encoding="utf-8")) or {}
     tiers = meta.get("tiers") or {}
+    categories = meta.get("categories") or {}
+    for key, cat in categories.items():
+        if not (isinstance(cat, dict) and cat.get("title") and cat.get("description")):
+            errors.append(f"{METADATA}: category {key}: needs a title and a description")
     meta_plugins = meta.get("plugins") or {}
 
     plugins = []
@@ -161,6 +225,10 @@ def load(root: Path) -> tuple[dict, list[dict], list[str]]:
         if not isinstance(pmeta, dict):
             errors.append(f"{METADATA}: plugin {name} ({rel}) has no entry")
             continue
+        category = pmeta.get("category")
+        if category not in categories:
+            errors.append(f"{METADATA}: plugin {name}: category {category!r} is not one of {list(categories)}")
+        version = plugin_version(pdir)
         tier = pmeta.get("tier")
         if tier not in tiers:
             errors.append(f"{METADATA}: plugin {name}: tier {tier!r} is not one of {list(tiers)}")
@@ -199,6 +267,7 @@ def load(root: Path) -> tuple[dict, list[dict], list[str]]:
                 "triggers": trigger_phrases(desc),
                 "example": example + note,
                 "maintainer": smeta.get("maintainer") or maintainer,
+                "eval": evaluation(smeta.get("evaluation"), f"{name}/{sname}", version, errors),
             }
             for col in ("does", "triggers"):
                 if not row[col]:
@@ -207,19 +276,32 @@ def load(root: Path) -> tuple[dict, list[dict], list[str]]:
         for stale in sorted(set(skill_meta) - {s["name"] for s in skills}):
             errors.append(f"{METADATA}: {name}/{stale}: no such skill (remove the entry)")
 
+        agent_meta = pmeta.get("agents") or {}
+
         def listing(sub: str) -> list[dict]:
             out = []
             for f in sorted(pdir.glob(f"{sub}/*.md")):
                 fm, _ = frontmatter(f)
-                out.append({"name": fm.get("name") or f.stem,
-                            "path": f.relative_to(root).as_posix(),
-                            "description": first_sentence(fm.get("description") or "")})
+                item = {"name": fm.get("name") or f.stem,
+                        "path": f.relative_to(root).as_posix(),
+                        "description": first_sentence(fm.get("description") or "")}
+                if sub == "agents":
+                    ameta = agent_meta.get(item["name"]) or {}
+                    item["eval"] = evaluation(ameta.get("evaluation"), f"{name}/agents/{item['name']}",
+                                              version, errors)
+                out.append(item)
             return out
 
+        commands, agents = listing("commands"), listing("agents")
+        for stale in sorted(set(agent_meta) - {a["name"] for a in agents}):
+            errors.append(f"{METADATA}: {name}/agents/{stale}: no such agent (remove the entry)")
+        scored = skills + agents
+        evaluated = bool(scored) and all(x["eval"]["status"] == "evaluated" for x in scored)
         if released is False:
             continue
-        plugins.append({"name": name, "path": rel, "tier": tier, "maintainer": maintainer,
-                        "skills": skills, "commands": listing("commands"), "agents": listing("agents")})
+        plugins.append({"name": name, "path": rel, "tier": tier, "category": category, "version": version,
+                        "maintainer": maintainer, "evaluated": evaluated,
+                        "skills": skills, "commands": commands, "agents": agents})
 
     for stale in sorted(set(meta_plugins) - seen):
         errors.append(f"{METADATA}: plugin {stale}: no such plugin directory (remove the entry)")
@@ -228,20 +310,34 @@ def load(root: Path) -> tuple[dict, list[dict], list[str]]:
 
 # --- rendering ----------------------------------------------------------------
 
+def badge(ev: dict) -> str:
+    """The GAIA badge for one skill or agent, linked to its leaderboard row when evaluated."""
+    rec = ev["record"]
+    if ev["status"] == "evaluated":
+        return (f"[{BADGE_YES}]({rec['leaderboard']}) {cell(rec['suite'])}: "
+                f"{rec['score']} (floor {rec['floor']})")
+    if ev["status"] == "stale":
+        return f"{BADGE_NO} (scored at version {cell(rec['version'])})"
+    return BADGE_NO
+
+
 def render(meta: dict, plugins: list[dict]) -> str:
     tiers = meta.get("tiers") or {}
+    categories = meta.get("categories") or {}
     n_skills = sum(len(p["skills"]) for p in plugins)
     n_cmds = sum(len(p["commands"]) for p in plugins)
     n_agents = sum(len(p["agents"]) for p in plugins)
+    n_eval = sum(p["evaluated"] for p in plugins)
 
     out = [
-        "<!-- Generated by .github/scripts/skill_catalog.py from SKILL.md frontmatter and",
+        "<!-- Generated by .github/scripts/skill_catalog.py from SKILL.md frontmatter, plugin.json and",
         "     docs/catalog.yml. Don't edit by hand: edit those, then run `pixi run catalog-sync`. -->",
         "",
         "# Skill catalog",
         "",
         f"Every skill, command, and agent in a released plugin: {n_skills} skills, "
-        f"{n_cmds} commands, and {n_agents} agents across {len(plugins)} plugins.",
+        f"{n_cmds} commands, and {n_agents} agents across {len(plugins)} plugins, "
+        f"grouped by research domain. Evaluated plugins: {n_eval} of {len(plugins)}.",
         "",
         "Skills activate on their own. Claude reads each skill's `description` and loads the skill when",
         "your request matches it, so you don't call a skill by name. The **Trigger phrases** column is",
@@ -254,31 +350,47 @@ def render(meta: dict, plugins: list[dict]) -> str:
         "",
         "To report a problem with a skill, open an issue and mention its maintainer.",
         "",
-        "## Tiers",
+        "## Evaluation",
         "",
-        "| Tier | What it means |",
-        "| --- | --- |",
+        f"{BADGE_YES} means a row on the [Repère leaderboard]({LEADERBOARD}) names the skill or agent and",
+        "the current plugin version, and its score clears the task's quality floor. Every other skill",
+        f"and agent shows {BADGE_NO}: treat it as work in development and check what it produces.",
+        "A plugin is evaluated only when all its skills and agents are. The rule is in",
+        "[CONTRIBUTING.md](../CONTRIBUTING.md#evaluation-badges).",
+        "",
+        "## Categories",
+        "",
+        "| Category | What goes there | Plugins |",
+        "| --- | --- | --- |",
     ]
+    for key, cat in categories.items():
+        names = [p["name"] for p in plugins if p["category"] == key]
+        listed = ", ".join(f"[{n}](#{anchor(n)})" for n in names) or "none yet"
+        out.append(f"| {cell(cat['title'])} | {cell(cat['description'])} | {listed} |")
+    out += ["", "## Tiers", "", "| Tier | What it means |", "| --- | --- |"]
     out += [f"| {cell(t)} | {cell(d)} |" for t, d in tiers.items()]
-    out += ["", "## Index", "", "| Tier | Plugin | Skills | Commands | Agents | Maintainer |",
-            "| --- | --- | ---: | ---: | ---: | --- |"]
-    ordered = [p for t in tiers for p in plugins if p["tier"] == t]
+    out += ["", "## Index", "",
+            "| Category | Plugin | Tier | Version | Skills | Commands | Agents | Evaluation | Maintainer |",
+            "| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |"]
+    ordered = [p for c in categories for t in tiers for p in plugins if p["category"] == c and p["tier"] == t]
     for p in ordered:
-        out.append(f"| {p['tier']} | [{p['name']}](#{anchor(p['name'])}) | {len(p['skills'])} | "
-                   f"{len(p['commands'])} | {len(p['agents'])} | {cell(p['maintainer'])} |")
+        out.append(f"| {cell(categories[p['category']]['title'])} | [{p['name']}](#{anchor(p['name'])}) | "
+                   f"{p['tier']} | {cell(p['version'])} | {len(p['skills'])} | {len(p['commands'])} | "
+                   f"{len(p['agents'])} | {BADGE_YES if p['evaluated'] else BADGE_NO} | {cell(p['maintainer'])} |")
 
-    for tier in (t for t in tiers if any(p["tier"] == t for p in ordered)):
-        out += ["", f"## {tier} plugins"]
-        for p in (p for p in ordered if p["tier"] == tier):
+    for key in (c for c in categories if any(p["category"] == c for p in ordered)):
+        out += ["", f"## {categories[key]['title']}"]
+        for p in (p for p in ordered if p["category"] == key):
             out += ["", f"### {p['name']}", "",
-                    f"Source: [`{p['path']}`](../{p['path']}). Maintainer: {cell(p['maintainer'])}.", ""]
+                    f"{BADGE_YES if p['evaluated'] else BADGE_NO} Source: [`{p['path']}`](../{p['path']}). "
+                    f"Tier: {p['tier']}. Version: {cell(p['version'])}. Maintainer: {cell(p['maintainer'])}.", ""]
             if p["skills"]:
-                out += ["| Tier | Plugin | Skill | What it does | Trigger phrases | Example prompt | Maintainer |",
-                        "| --- | --- | --- | --- | --- | --- | --- |"]
+                out += ["| Skill | What it does | Trigger phrases | Example prompt | Evaluation | Maintainer |",
+                        "| --- | --- | --- | --- | --- | --- |"]
                 for s in p["skills"]:
                     out.append(
-                        f"| {p['tier']} | {p['name']} | [`{s['name']}`](../{s['path']}) | {cell(s['does'])} | "
-                        f"{cell(s['triggers'])} | {cell(s['example'])} | {cell(s['maintainer'])} |")
+                        f"| [`{s['name']}`](../{s['path']}) | {cell(s['does'])} | {cell(s['triggers'])} | "
+                        f"{cell(s['example'])} | {badge(s['eval'])} | {cell(s['maintainer'])} |")
             else:
                 out.append("This plugin has no skills.")
             if p["commands"]:
@@ -290,7 +402,8 @@ def render(meta: dict, plugins: list[dict]) -> str:
                 out += ["", "**Agents.** Claude delegates to an agent when the task fits; to choose one yourself, "
                         "ask for it by name (for example, \"use the "
                         f"{p['agents'][0]['name']} agent to ...\").", ""]
-                out += [f"- [`{a['name']}`](../{a['path']}): {cell(a['description'])}" for a in p["agents"]]
+                out += [f"- [`{a['name']}`](../{a['path']}): {cell(a['description'])} {badge(a['eval'])}"
+                        for a in p["agents"]]
     return "\n".join(out) + "\n"
 
 
