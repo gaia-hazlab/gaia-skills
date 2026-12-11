@@ -41,6 +41,18 @@
             "category": "Seismology"
         },
         {
+            "name": "gaia-earthquake-sequence",
+            "source": {
+                "source": "local",
+                "path": "./community-plugins/gaia-earthquake-sequence"
+            },
+            "policy": {
+                "installation": "AVAILABLE",
+                "authentication": "ON_INSTALL"
+            },
+            "category": "Seismology"
+        },
+        {
             "name": "gaia-overleaf-bridge",
             "source": {
                 "source": "local",
