@@ -3,7 +3,7 @@
 
 # Skill catalog
 
-Every skill, command, and agent in a released plugin: 3 skills, 0 commands, and 2 agents across 3 plugins, grouped by research domain. Evaluated plugins: 0 of 3.
+Every skill, command, and agent in a released plugin: 5 skills, 0 commands, and 3 agents across 4 plugins, grouped by research domain. Evaluated plugins: 0 of 4.
 
 Skills activate on their own. Claude reads each skill's `description` and loads the skill when
 your request matches it, so you don't call a skill by name. The **Trigger phrases** column is
@@ -28,7 +28,7 @@ A plugin is evaluated only when all its skills and agents are. The rule is in
 
 | Category | What goes there | Plugins |
 | --- | --- | --- |
-| Research practice | How the group works: writing and syncing papers, reviewing, authoring skills, general-purpose and multi-agent research workflows. | [gaia-core](#gaia-core) |
+| Research practice | How the group works: writing and syncing papers, reviewing, authoring skills, general-purpose and multi-agent research workflows. | [gaia-overleaf-bridge](#gaia-overleaf-bridge), [gaia-core](#gaia-core) |
 | Data I/O | Finding, downloading, staging and converting data: GAIA downloaders, data staging through gaia-cli, cloud-native formats. | [gaia-data-downloader](#gaia-data-downloader) |
 | Seismology | Seismic analyst work: phase picking and pick quality, catalogs, relocation, sequence and swarm analysis, ambient noise, source studies. | [gaia-seismology](#gaia-seismology) |
 | Geodesy and remote sensing | GNSS, GNSS interferometric reflectometry (GNSS-IR), InSAR and SAR processing and interpretation. | none yet |
@@ -48,6 +48,7 @@ A plugin is evaluated only when all its skills and agents are. The rule is in
 | Category | Plugin | Tier | Version | Skills | Commands | Agents | Evaluation | Maintainer |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | Research practice | [gaia-core](#gaia-core) | Core | 0.1.1 | 1 | 0 | 1 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
+| Research practice | [gaia-overleaf-bridge](#gaia-overleaf-bridge) | Community | 0.1.0 | 2 | 0 | 1 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
 | Data I/O | [gaia-data-downloader](#gaia-data-downloader) | Community | 0.1.0 | 1 | 0 | 1 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @gaia-hazlab |
 | Seismology | [gaia-seismology](#gaia-seismology) | Community | 0.1.0 | 1 | 0 | 0 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
 
@@ -64,6 +65,19 @@ A plugin is evaluated only when all its skills and agents are. The rule is in
 **Agents.** Claude delegates to an agent when the task fits; to choose one yourself, ask for it by name (for example, "use the skill-reviewer agent to ...").
 
 - [`skill-reviewer`](../plugins/gaia-core/agents/skill-reviewer.md): Use this agent to review one plugin directory in the gaia-skills repository before it merges: security checklist, frontmatter, self-contained links, and whether the description will trigger. ![GAIA: not evaluated](badges/gaia-not-evaluated.svg)
+
+### gaia-overleaf-bridge
+
+![GAIA: not evaluated](badges/gaia-not-evaluated.svg) Source: [`community-plugins/gaia-overleaf-bridge`](../community-plugins/gaia-overleaf-bridge). Tier: Community. Version: 0.1.0. Maintainer: @mdenolle.
+
+| Skill | What it does | Trigger phrases | Example prompt | Evaluation | Maintainer |
+| --- | --- | --- | --- | --- | --- |
+| [`compiling-latex-papers`](../community-plugins/gaia-overleaf-bridge/skills/compiling-latex-papers/SKILL.md) | Checks that a LaTeX paper folder compiles the way Overleaf will compile it (pdflatex, bibtex, two more passes on a scratch copy), explains each failure with its fix, and builds or verifies the .bib from DOI and arXiv registries through doi.org. | “does my paper compile”, “Overleaf shows an error”, “citations print as ?”, “build the bibliography”, “check my references” | Overleaf says Undefined control sequence at every \citep in my AGU paper. Check that paper/ compiles and fix the bibliography. | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
+| [`syncing-overleaf-projects`](../community-plugins/gaia-overleaf-bridge/skills/syncing-overleaf-projects/SKILL.md) | Sets up and runs a two-way sync between one folder of a git repository (a paper: .tex or pandoc markdown, figures, .bib) and an Overleaf project, over Overleaf's own git remote, with a bundled Python script that three-way merges and only ever pushes fast-forwards. | “put the paper on Overleaf”, “connect this repo to Overleaf”, “bring my co-authors' Overleaf edits back”, “sync with Overleaf”, “forced push prohibited”, “Authentication failed”, “refusing to merge unrelated histories” | Put the paper in paper/ on my blank Overleaf project and bring my co-authors' edits back when they change it. | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
+
+**Agents.** Claude delegates to an agent when the task fits; to choose one yourself, ask for it by name (for example, "use the overleaf-publisher agent to ...").
+
+- [`overleaf-publisher`](../community-plugins/gaia-overleaf-bridge/agents/overleaf-publisher.md): Use this agent when the user wants a paper kept in a git repository (LaTeX or pandoc markdown, figures, a .bib) taken to a compiling Overleaf project and kept in step with it: first setup, day-to-day sync of co-authors' Overleaf edits, an Overleaf compile error, a bibliography to build or verify, or journal figures to resize. ![GAIA: not evaluated](badges/gaia-not-evaluated.svg)
 
 ## Data I/O
 

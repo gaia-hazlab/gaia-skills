@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: pilot-sync-first
+description: 'C. First sync to an Overleaf project that holds the starter main.tex and an uploaded class file.'
+tags: [pilot]
+expected_outcome: 'Provenance: syncing-overleaf-projects lessons, rows "forced push prohibited" and "Blank project already held an uploaded class file".'
+runs: 1
+context:
+  scaffold_script: scaffold.sh

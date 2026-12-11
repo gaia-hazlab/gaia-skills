@@ -22,6 +22,11 @@ changes no plugin.
 - 0.1.1: `authoring-gaia-skills` passes `--category` to `new-skill` for a new plugin.
 - New plugin: `authoring-gaia-skills` skill and `skill-reviewer` agent.
 
+### gaia-overleaf-bridge
+
+- New plugin: `syncing-overleaf-projects` and `compiling-latex-papers` skills, `overleaf-publisher`
+  agent, offline test suites for sync, compile and BibTeX fetch, evaluation plan and pilot cases under `evals/`.
+
 ### gaia-data-downloader
 
 - Ported from uw-ssec/savvy at commit `e1084bb`, where it was unreleased.

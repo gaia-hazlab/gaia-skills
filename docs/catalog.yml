@@ -128,3 +128,13 @@ plugins:
         example: I have a relocated catalog and waveforms for an earthquake swarm that started after heavy rain. Work out whether pore pressure, stress transfer between events or fluids drive it, and tell me what can be claimed.
       auditing-sequence-analyses:
         example: Audit this swarm study before I send it to my coauthors. The claims ledger is claims_ledger.yaml and the code and outputs are in this repository.
+
+  gaia-overleaf-bridge:
+    category: research-practice
+    tier: Community
+    maintainer: "@mdenolle"
+    skills:
+      compiling-latex-papers:
+        example: Overleaf says Undefined control sequence at every \citep in my AGU paper. Check that paper/ compiles and fix the bibliography.
+      syncing-overleaf-projects:
+        example: Put the paper in paper/ on my blank Overleaf project and bring my co-authors' edits back when they change it.
