@@ -62,8 +62,11 @@ def byte_identity(cfg, picks_in, picks_out, model):
         max_err = max(max_err, err)
         if not diff <= time_idx or err > 1e-6 or shift == 0:
             bad += 1
-    out.update(rows_identical=ident, rows_changed=changed, rows_changed_outside_rules=bad,
-               max_shift_error_s=max_err, rows_dropped=max(0, len(a) - len(b)))
+    # Rows only one file has are never compared above, so count them here: an added or a dropped
+    # row is a change outside the rules.
+    dropped, added = max(0, len(a) - len(b)), max(0, len(b) - len(a))
+    out.update(rows_identical=ident, rows_changed=changed, rows_changed_outside_rules=bad + dropped + added,
+               max_shift_error_s=max_err, rows_dropped=dropped, rows_added=added)
     return out, np.array(changed_rows, int)
 
 

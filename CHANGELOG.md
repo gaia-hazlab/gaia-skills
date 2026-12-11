@@ -33,6 +33,7 @@ changes no plugin.
 
 ### gaia-seismology
 
+- 0.1.1: `validate` counts rows present only in the output (`rows_added`) and treats added or dropped rows as changes outside the rules; before, extra output rows were never compared.
 - New plugin: `correcting-pick-timing` skill, with the `pick_timing` 0.1.0 package bundled from
   Denolle-Lab/cascadia_obs_ensemble at commit `a8f6d5f1`.
 

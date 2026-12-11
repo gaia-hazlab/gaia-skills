@@ -99,7 +99,18 @@ class TestModelApply(unittest.TestCase):
             bi, rows = byte_identity(cfg, pk, out, tables.json.loads(Path(mp).read_text()))
             self.assertEqual(bi["rows_identical"], 2)
             self.assertEqual(bi["rows_changed_outside_rules"], 0)
+            self.assertEqual((bi["rows_added"], bi["rows_dropped"]), (0, 0))
             self.assertEqual(prov["inputs"]["picks"]["md5"], tables.md5(pk))
+            # An extra row in the output must not pass: it is counted as added and outside the rules.
+            Path(out).write_text("\n".join(b + [b[-1]]) + "\n")
+            bi, _ = byte_identity(cfg, pk, out, tables.json.loads(Path(mp).read_text()))
+            self.assertEqual(bi["rows_added"], 1)
+            self.assertEqual(bi["rows_changed_outside_rules"], 1)
+            # So must a missing row.
+            Path(out).write_text("\n".join(b[:-1]) + "\n")
+            bi, _ = byte_identity(cfg, pk, out, tables.json.loads(Path(mp).read_text()))
+            self.assertEqual(bi["rows_dropped"], 1)
+            self.assertEqual(bi["rows_changed_outside_rules"], 1)
 
 
 REVIEW = """candidate_id,station,model,t_start_utc,sd_t_start_days,t_end_utc,a,sd_a,cc_a,cc_a_sd,evidence,decision,size_source,t_end_override_utc,reviewer,decision_ref,note
