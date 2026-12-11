@@ -43,7 +43,8 @@ def parts(path):
 
 
 def check_write(path):
-    p = parts(path)
+    # Case-insensitive: Outputs/ and PAPER/ are the same folders on macOS and Windows.
+    p = [x.lower() for x in parts(path)]
     for d in SCRIPT_ONLY_DIRS:
         if d in p[:-1]:
             return (f"{path}: files under {d}/ are written by study scripts only. "
@@ -95,6 +96,8 @@ def self_test():
         ({"tool_name": "Edit", "tool_input": {"file_path": "/s/source/outputs_reader.py"}}, False),
         ({"tool_name": "Write", "tool_input": {"file_path": "/s/paper/Supp.docx"}}, True),
         ({"tool_name": "Write", "tool_input": {"file_path": "/s/paper/build_supp.js"}}, False),
+        ({"tool_name": "Write", "tool_input": {"file_path": "/s/Outputs/a.json"}}, True),
+        ({"tool_name": "Write", "tool_input": {"file_path": "/s/PAPER/Supp.PDF"}}, True),
         ({"tool_name": "apply_patch",
           "tool_input": {"input": "*** Begin Patch\n*** Update File: outputs/x.csv\n"}}, True),
         ({"tool_name": "Read", "tool_input": {"file_path": "/s/outputs/a.json"}}, False),

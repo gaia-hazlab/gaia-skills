@@ -63,7 +63,7 @@ skill tells the agent not to install it. It is an optional guard that a
 person may wire up as a `PreToolUse` hook in their own client settings: it blocks `git push`,
 `git stash`, hand-written files under `outputs/`, edits to built documents under `paper/`, and
 commands that address an "active document". It reads one JSON event on stdin, writes nothing and
-uses no network. `python skills/analyzing-swarm-drivers/scripts/guard.py --self-test` runs its twelve cases.
+uses no network. `python skills/analyzing-swarm-drivers/scripts/guard.py --self-test` runs its fourteen cases.
 
 The auditor's rule against editing is an instruction to the agent. A shell can still write
 files, so a person who wants the rule enforced should set up the guard above as a hook, or deny
