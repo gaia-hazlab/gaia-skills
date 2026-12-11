@@ -50,7 +50,7 @@ A plugin is evaluated only when all its skills and agents are. The rule is in
 | Research practice | [gaia-core](#gaia-core) | Core | 0.1.1 | 1 | 0 | 1 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
 | Research practice | [gaia-overleaf-bridge](#gaia-overleaf-bridge) | Community | 0.1.0 | 2 | 0 | 1 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
 | Data I/O | [gaia-data-downloader](#gaia-data-downloader) | Community | 0.1.0 | 1 | 0 | 1 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @gaia-hazlab |
-| Seismology | [gaia-seismology](#gaia-seismology) | Community | 0.1.0 | 1 | 0 | 0 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
+| Seismology | [gaia-seismology](#gaia-seismology) | Community | 0.1.1 | 1 | 0 | 0 | ![GAIA: not evaluated](badges/gaia-not-evaluated.svg) | @mdenolle |
 
 ## Research practice
 
@@ -97,7 +97,7 @@ A plugin is evaluated only when all its skills and agents are. The rule is in
 
 ### gaia-seismology
 
-![GAIA: not evaluated](badges/gaia-not-evaluated.svg) Source: [`community-plugins/gaia-seismology`](../community-plugins/gaia-seismology). Tier: Community. Version: 0.1.0. Maintainer: @mdenolle.
+![GAIA: not evaluated](badges/gaia-not-evaluated.svg) Source: [`community-plugins/gaia-seismology`](../community-plugins/gaia-seismology). Tier: Community. Version: 0.1.1. Maintainer: @mdenolle.
 
 | Skill | What it does | Trigger phrases | Example prompt | Evaluation | Maintainer |
 | --- | --- | --- | --- | --- | --- |
