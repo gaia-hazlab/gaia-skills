@@ -110,6 +110,25 @@ plugins:
       correcting-pick-timing:
         example: The NonLinLoc residuals at one of my ocean-bottom stations jump by about half a second for a few months. Check my phase picks for station clock drift and correct the pick times.
 
+  gaia-earthquake-sequence:
+    category: seismology
+    tier: Community
+    released: false
+    maintainer: "@mdenolle"
+    skills:
+      guarding-data-integrity:
+        example: I need to release our relocated swarm catalog and its differential-time file. Check them for clamped depths, self-pairs and missing provenance before anything goes out.
+      setting-up-a-study-region:
+        example: We are starting a swarm study in a new region with ocean-bottom and land stations. Draft the region config from public sources and list what I need to sign off.
+      preregistering-hypothesis-tests:
+        example: Before we test whether the swarm rate follows reservoir level, write and commit the pre-registration rules with the statistic and the decision thresholds.
+      assessing-depth-reliability:
+        example: Can I trust the depths in this relocated catalog enough to compare the base of seismicity with the 600 C isotherm? The model, start model, picks and stations are in data/.
+      analyzing-swarm-drivers:
+        example: I have a relocated catalog and waveforms for an earthquake swarm that started after heavy rain. Work out whether pore pressure, stress transfer between events or fluids drive it, and tell me what can be claimed.
+      auditing-sequence-analyses:
+        example: Audit this swarm study before I send it to my coauthors. The claims ledger is claims_ledger.yaml and the code and outputs are in this repository.
+
   gaia-overleaf-bridge:
     category: research-practice
     tier: Community
