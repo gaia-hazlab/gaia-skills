@@ -2,7 +2,7 @@
 
 ## Why evaluate
 
-The scripts are tested (24 sync scenarios, 5 compile cases). The agent is not: it decides which
+The scripts are tested offline (suites and counts in the plugin README, "Tests and evaluation"). The agent is not: it decides which
 script to run, reads the reports, edits files, and talks to the person. The ways it can fail are
 the ways that matter: overwriting a co-author's Overleaf edit, force-pushing, handling a token,
 inventing a reference, pushing to GitHub unasked, or declaring "compiles" when it does not.

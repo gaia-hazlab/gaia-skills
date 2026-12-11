@@ -99,6 +99,9 @@ echo dirty >> $P/manuscript.tex; sync; ok "15 dirty folder refused" 'grep -q "Co
 # check command
 $PYTHON $PY check > $S/out.txt 2>&1; ok "16 check works" 'grep -q "credentials accepted" $S/out.txt'
 git remote remove overleaf; $PYTHON $PY check > $S/out.txt 2>&1; ok "17 missing remote message" 'grep -q "No git remote" $S/out.txt'
+# a fake token in the user-name or password field never reaches the output
+$PYTHON -c "import importlib.util as u, sys; sp = u.spec_from_file_location('m', sys.argv[1]); m = u.module_from_spec(sp); sp.loader.exec_module(m); print(m.masked('https://olp_FAKEMASK1@git.overleaf.com/1')); print(m.masked('https://git:olp_FAKEMASK2@git.overleaf.com/1'))" $PY > $S/out.txt 2>&1
+ok "17b masked hides a token in either userinfo field" '! grep -q FAKEMASK $S/out.txt && [ $(grep -c "^https://\*\*\*@git.overleaf.com/1$" $S/out.txt) = 2 ]'
 
 # first sync like the real project: starter main.tex + uploaded class file, no earlier sync
 cd $S; newol; W "echo cls > agujournal2019.cls"; newrepo

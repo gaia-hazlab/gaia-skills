@@ -25,7 +25,7 @@ changes no plugin.
 ### gaia-overleaf-bridge
 
 - New plugin: `syncing-overleaf-projects` and `compiling-latex-papers` skills, `overleaf-publisher`
-  agent, 24 sync and 5 compile test cases, evaluation plan and pilot cases under `evals/`.
+  agent, offline test suites for sync, compile and BibTeX fetch, evaluation plan and pilot cases under `evals/`.
 
 ### gaia-data-downloader
 

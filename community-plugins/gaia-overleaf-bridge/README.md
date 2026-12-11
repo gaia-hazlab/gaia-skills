@@ -68,7 +68,7 @@ papers, and an Overleaf plan with Git integration.
 
 Run from the plugin folder. None of them contacts Overleaf or doi.org.
 
-- `bash tests/sync_scenarios.sh`: 37 sync scenarios (50 checks) against a local bare repository
+- `bash tests/sync_scenarios.sh`: 67 sync checks against a local bare repository
   that refuses force pushes like Overleaf. Needs perl and git 2.28 or later (the suite creates
   repositories with `git init -b`). `PYTHON=` picks the interpreter, `OVERLEAF_SYNC=` another copy
   of the script. Each suite exits non-zero if any case fails.

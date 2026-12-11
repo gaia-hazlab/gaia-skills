@@ -105,9 +105,10 @@ def say(msg):
 
 
 def masked(url):
+    """Hide all userinfo: an Overleaf token may sit in the user name or the password field."""
     p = urlsplit(url)
-    if p.password:
-        p = p._replace(netloc=f"{p.username}:***@{p.hostname}" + (f":{p.port}" if p.port else ""))
+    if p.username is not None or p.password is not None:
+        p = p._replace(netloc="***@" + (p.hostname or "") + (f":{p.port}" if p.port else ""))
     return urlunsplit(p)
 
 
