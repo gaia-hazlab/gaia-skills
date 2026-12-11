@@ -1,0 +1,90 @@
+# Region configuration for an earthquake sequence study: annotated template.
+#
+# Copy to region.yaml in the study repository and replace every TO FILL.
+# Leave TO DECIDE where the scientist must choose; TO CHECK where a fact is
+# not yet verified. Scripts treat any value starting with TO FILL, TO DECIDE
+# or TO CHECK as not chosen. Point at data; never copy data into the repository.
+# Paths may be absolute, relative to this file, or use ${VAR} from the environment.
+region_id: TO FILL                  # short lowercase id, used in run folder names
+name: TO FILL
+status: draft                       # draft | production
+description: TO FILL
+signed_off: null                   # the scientist fills: {by: <name>, date: YYYY-MM-DD, scope: <what is approved>, decision: <log entry>}
+
+bounds:                             # degrees; longitudes in -180..180
+  lat_min: null
+  lat_max: null
+  lon_min: null
+  lon_max: null
+
+projection:                         # local metric frame for distances and grids
+  type: TO FILL                     # e.g. lcc, tmerc, utm, aeqd
+  lat0: null
+  lon0: null
+  ellipsoid: WGS84
+
+time_window:                        # ISO 8601, UTC
+  start: TO FILL
+  end: TO FILL
+
+networks:                           # one entry per network code
+  - code: TO FILL
+    data_centre: TO FILL            # the FDSN data centre that serves it
+    doi: null
+    ocean_bottom: false
+    licence: TO CHECK
+
+catalogs:                           # exactly one primary; others independent or reference
+  - id: TO FILL
+    role: primary                   # primary | independent | reference
+    path: TO FILL                   # or url of the official provider
+    depth_datum: unknown            # sea_level | surface | unknown (unknown: carry both readings)
+    depth_unit: km                  # km | m
+    depth_positive: down            # down | up
+    time_zone: UTC
+    magnitude_types: []             # e.g. [ML, Md, Mw]
+    licence: TO CHECK
+    citation: TO FILL
+    doi: null
+
+velocity:
+  candidates:                       # list every candidate; do not choose silently
+    - id: TO FILL
+      kind: 1d                      # 1d | 3d
+      source: TO FILL               # citation with DOI
+      resolves: TO FILL             # which parts of the region and depth range it constrains
+      start_model_suits_units: TO CHECK
+  start_model: TO DECIDE            # the scientist chooses
+  final_model: TO DECIDE
+  resolution_threshold: null        # value below which a node is unresolved, from the model's own tests
+
+tectonic_units:                     # every point of the bounds falls in one unit, or in the default
+  - id: TO FILL
+    type: TO FILL                   # oceanic_plate | ridge_axis | transform | slab | forearc | volcanic_arc | continental_crust | plateau | other
+    geometry: TO FILL               # polygon, buffered line, slab surface, or a file
+    age_myr: null                   # for oceanic units
+    reference_profile: TO FILL      # published velocity profile for this setting, with DOI
+  - id: default
+    type: TO DECIDE
+    geometry: default
+
+surfaces:
+  topography_bathymetry: {path: TO FILL, units: m, positive: up, resolution: TO FILL, source: TO FILL}
+slab_model: null                    # {path, source, doi} where a slab exists
+plate_boundaries: null
+age_grid: null
+heat_flow: null
+
+drivers:                            # candidate driver series for this region's setting, not copied from another study
+  - id: TO FILL                     # e.g. rainfall, reservoir level, injection, tides, GNSS
+    source: TO FILL
+    distance_km: null               # from the sequence
+    sampling: TO FILL
+    gaps: TO CHECK
+    licence: TO CHECK
+
+tools: []                           # {name, version, path, sha256, licence, bring_your_own: true|false}; restricted codes are never copied
+
+local_rules: []                     # {id, description, reason, decision}
+
+sources: []                         # {key, citation, doi, licence, verified}

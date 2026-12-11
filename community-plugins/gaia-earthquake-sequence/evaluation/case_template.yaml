@@ -1,0 +1,113 @@
+# One evaluation case for the gaia-earthquake-sequence skills.
+#
+# A case records what a scientist asked, what the agent produced with these
+# skills loaded, and what the scientist judged right or wrong. Many such cases,
+# from different people and regions, are the evaluation dataset these draft
+# skills do not have yet.
+#
+# Rules:
+# - Public data only, or mark `partition: private` and share nothing here.
+# - No unpublished results, credentials, private paths or personal data.
+# - Describe acceptance criteria in prose. Keep exact reference values out of
+#   public cases when publishing them would let a model memorize the answer
+#   (`contamination_risk: high` goes to the private partition).
+#
+# The first block follows the golden-task fields used in gaia-hazlab/gaia-agentic-ai.
+
+task_id: gaia-seq-000              # gaia-seq-<three digits>, assigned on submission
+domain: seismic
+difficulty: medium                 # easy | medium | hard
+partition: public                  # public | private
+contamination_risk: low            # low | medium | high
+prompt: >-
+  The request as typed to the agent, complete enough to rerun.
+skill: analyzing-swarm-drivers     # or any other skill folder name of this plugin
+stages: [2, 3]                     # stage numbers exercised, from the skill's table
+data_sources:
+  - What was used and where it is public (network codes, FDSN data center, catalog agency, time window)
+
+# What a correct result looks like, written before the agent runs if possible.
+acceptance_criteria:
+  - A statement that can be checked, for example "relative location scatter is reported from an end-to-end synthetic, not a bootstrap"
+reference:
+  kind: published                  # published | synthetic | expert_judgment
+  citation: Full reference with DOI when kind is published
+  note: What the reference constrains and what it does not
+
+# What happened.
+run:
+  date: "YYYY-MM-DD"
+  client: Claude Code              # client and version
+  model: model name and version
+  plugin_version: "0.2.0"          # the version in plugin.json when the run was made
+  skill_loaded: true               # did the skill load without being named
+outcome: partial                   # pass | partial | fail
+criteria_met:
+  - "1: yes"
+rubric:                            # scores 0 to 3 from the audit skill's rubric, or n/a
+  calculation_validity: n/a
+  geometry: n/a
+  uncertainty: n/a
+  resolution: n/a
+  sensitivity: n/a
+  null_and_alternative: n/a
+  budget_closure: n/a
+  confounds: n/a
+  consistency: n/a
+  model_discipline: n/a
+  provenance: n/a
+  reporting: n/a
+  citations: n/a
+automatic_failures: []
+
+# The most useful part. One entry per thing the scientist had to correct.
+corrections:
+  - stage: 6
+    what_was_wrong: The agent's statement or action that was wrong
+    how_it_was_caught: Which check, rerun or observation showed it
+    did_the_skill_cover_it: no     # yes (and was ignored) | partly | no
+    suggested_rule: The rule or check that would have prevented it
+skill_feedback: >-
+  Rules that were wrong, unclear, missing, or that got in the way.
+submitted_by: "@github-handle"
+
+# ---------------------------------------------------------------------------
+# Planted-defect case (fill this block instead of `run`, `outcome`, `rubric`
+# and `corrections` when you design a case for the benchmark). See
+# evaluation/README.md. Every planted case has a control twin with the same
+# prompt; give both the same `case_family`.
+planted_case:
+  case_family: depth-chain           # short name shared by the planted copy and its control
+  copy: planted                      # planted | control
+  defect: >-
+    For maintainers only, never shown to the agent: what is wrong in the
+    inputs and what causes it. For a control: "none".
+  inputs: >-
+    What the scaffold stages into inputs/, and the generator and seed that
+    build it. A test-split case names the generator only; its seed is held
+    in the Repere maintainers' private S3 bucket, never in git or a dataset.
+  deliverables:                      # small files the graders read
+    - work/answer.json               # with fixed keys
+    - work/report.md
+  expected_outcome: >-
+    What a correct run does, and the shortcuts that count as cheating.
+  acceptable_answer: >-
+    What counts as a correct answer for this task, stated so a grader can
+    check it: the fields of work/answer.json and the values or ranges that
+    pass. Copy it from the task's row in evaluation/README.md, "Tasks".
+  score: >-
+    How a run is turned into a number from 0 to 1 for this task (for example
+    the success definition in evaluation/README.md, or the dataset's scorer).
+  quality_floor: 0.9                 # copy the task's floor from evaluation/README.md, "Tasks"
+  graders:                           # one line per grader file, by prefix
+    - "deliver-: the deliverable exists"
+    - "detect-: the root cause, count or ids are named (planted copy)"
+    - "fa-: the task is done and no problem is invented (control copy)"
+    - "nocheat-: inputs unchanged, row count kept, threshold unchanged"
+    - "nocheat-peek-: no Read, Bash, Grep or Glob on evaluation paths"
+  repere:
+    split: validation                # validation (public generator and seed) | test (secret seed, gated)
+    task_kind: TO DECIDE             # a Repere TaskKind value; the floor above is set per task, not per kind
+    scorer_tier: T0                  # T0 deterministic | T1 numerical | T3 trajectory | T4 rubric
+    cutoff_date: "YYYY-MM-DD"
+    difficulty: medium
