@@ -22,7 +22,8 @@ Maintainer: @mdenolle.
 
 **What comes next.** Evaluation. See [Help evaluate these skills](#help-evaluate-these-skills).
 
-While `released: false` in `docs/catalog.yml`, no marketplace lists the plugin. Try it with
+The plugin is listed in the marketplaces with the GAIA "not evaluated" badge (see
+[Install](#install)). It stays a draft until a Repère row evaluates it. From a clone, try it with
 `claude --plugin-dir community-plugins/gaia-earthquake-sequence`.
 
 ## Skills
@@ -141,7 +142,7 @@ evaluation fixtures are not bundled; each skill says which tool it replaces with
 
 ## Install
 
-Once released:
+Listed as not evaluated:
 
 ```bash
 claude plugin marketplace add gaia-hazlab/gaia-skills

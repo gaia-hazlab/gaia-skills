@@ -21,7 +21,8 @@ A skill of this plugin is evaluated when a Repère leaderboard row exists that:
 
 A row on the public `validation` split is development evidence, not an evaluation. A badge
 applies to the version in the row only; a later version needs its own row. Until such a row
-exists, the README warning, `released: false` and the Status table stay as they are.
+exists, the README warning and the Status table stay as they are, and the plugin is listed with
+the "not evaluated" badge.
 
 ## Tasks: acceptable answer, score and floor
 

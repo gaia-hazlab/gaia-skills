@@ -75,6 +75,29 @@
             "strict": false
         },
         {
+            "name": "gaia-earthquake-sequence",
+            "source": "./community-plugins/gaia-earthquake-sequence",
+            "description": "Unevaluated draft skills and agents for earthquake swarm and sequence analysis (staged method, depth reliability, pre-registration, region setup, data integrity, claims ledger, independent audit), with a template for collecting evaluation cases. Use at your own risk",
+            "author": {
+                "name": "GAIA HazLab",
+                "url": "https://github.com/gaia-hazlab"
+            },
+            "repository": "https://github.com/gaia-hazlab/gaia-skills",
+            "license": "MIT",
+            "keywords": [
+                "gaia",
+                "geohazards",
+                "seismology",
+                "earthquake-swarms",
+                "relocation",
+                "stress-transfer",
+                "pore-pressure",
+                "audit"
+            ],
+            "category": "seismology",
+            "strict": false
+        },
+        {
             "name": "gaia-overleaf-bridge",
             "source": "./community-plugins/gaia-overleaf-bridge",
             "description": "Take a paper from a git repository to a compiling Overleaf project and keep both in step: fast-forward-only sync over Overleaf's git remote, a compile check that explains journal-template failures, and BibTeX from DOI registries",

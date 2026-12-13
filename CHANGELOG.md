@@ -39,6 +39,8 @@ changes no plugin.
 
 ### gaia-earthquake-sequence
 
+- Released (`released: true`): listed in the Claude Code, Codex and Cursor marketplaces at
+  0.2.0 with the GAIA "not evaluated" badge. Still a draft; no Repère row yet.
 - New draft plugin (unreleased): `analyzing-swarm-drivers` and `auditing-sequence-analyses`
   skills; `sequence-stage-worker`, `sequence-auditor` and `reference-checker` agents.
   Unevaluated: carries a use-at-your-own-risk notice and an evaluation case template.

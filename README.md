@@ -50,7 +50,7 @@ without a link.
 | --- | --- | --- |
 | Research practice | `gaia-core`: write and review skills and agents | Overleaf sync and LaTeX compilation (`gaia-overleaf-bridge`, in progress); general-purpose multi-agent research workflows (Denolle-Lab/gaia-multi-agent-harness, private) |
 | Data I/O | `gaia-data-downloader`: hydroclimate download scripts | Data staging agent for [gaia-cli](https://github.com/gaia-hazlab/gaia-cli) |
-| Seismology | `gaia-seismology`: correct phase-pick timing. `gaia-earthquake-sequence` (draft, unreleased): earthquake swarm and sequence analysis | Seismic analyst agents from [cascadia_obs_ensemble](https://github.com/Denolle-Lab/cascadia_obs_ensemble) and AgentSeismo (jiuyal2/AgentSeismo, private); phase picking on DAS and broadband data (arose1234/denopick_dasbb_2026, private) |
+| Seismology | `gaia-seismology`: correct phase-pick timing. `gaia-earthquake-sequence` (draft, not evaluated): earthquake swarm and sequence analysis | Seismic analyst agents from [cascadia_obs_ensemble](https://github.com/Denolle-Lab/cascadia_obs_ensemble) and AgentSeismo (jiuyal2/AgentSeismo, private); phase picking on DAS and broadband data (arose1234/denopick_dasbb_2026, private) |
 | Geodesy and remote sensing | none yet | GNSS-IR soil moisture from the EarthScope cloud archive (gaia-hazlab/gnssir-earthscope-cloud, private); SAR and InSAR processing |
 | Sensor networks | none yet | COSZO atlas, a geophysical sensor observatory atlas built by Maleen Kidewela; network atlases such as [rainier-seismic-atlas](https://github.com/Denolle-Lab/rainier-seismic-atlas) |
 | Infrastructure | none yet | Serverless ambient-noise processing on AWS Lambda (noisepy/aws_lambda_noisepy, private); HPC and container workflows |

@@ -113,7 +113,7 @@ plugins:
   gaia-earthquake-sequence:
     category: seismology
     tier: Community
-    released: false
+    released: true
     maintainer: "@mdenolle"
     skills:
       guarding-data-integrity:
